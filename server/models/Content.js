@@ -27,17 +27,23 @@ const contentSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
+      // Keep in sync with client/src/constants/categories.js
       enum: [
         "Ethics",
         "Metaphysics",
         "Logic",
         "Epistemology",
+        "Aesthetics",
         "Political Philosophy",
+        "Philosophy of Mind",
+        "Philosophy of Religion",
+        "Philosophy of Science",
         "Eastern Philosophy",
+        "Western Philosophy",
+        "Ancient Philosophy",
         "Existentialism",
         "Modern Ethics",
-        "Ancient Philosophy",
-        "Philosophy of Science",
+        "Other",
       ],
     },
     likes: [

@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import { toast } from "../utils/toast";
+import { CATEGORIES } from "../constants/categories";
+
+const BACKEND_URI = import.meta.env.VITE_BACKEND_URI || "http://localhost:5000";
 
 const CreateContentModal = ({ isOpen, onClose, onContentCreated }) => {
   const [formData, setFormData] = useState({
@@ -10,18 +13,7 @@ const CreateContentModal = ({ isOpen, onClose, onContentCreated }) => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const categories = [
-    "Ethics",
-    "Metaphysics",
-    "Epistemology",
-    "Logic",
-    "Aesthetics",
-    "Political Philosophy",
-    "Philosophy of Mind",
-    "Philosophy of Religion",
-    "Philosophy of Science",
-    "Other",
-  ];
+  const categories = CATEGORIES;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -47,8 +39,9 @@ const CreateContentModal = ({ isOpen, onClose, onContentCreated }) => {
       });
 
       if (response.ok) {
-        const newContent = await response.json();
-        onContentCreated(newContent);
+        const { content } = await response.json();
+        // Same shape as the feed cards: like ids, counts and a relative time.
+        onContentCreated({ ...content, likes: [], likeCount: 0, commentCount: 0, timeAgo: "0m ago" });
         setFormData({
           title: "",
           description: "",

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "../utils/toast";
+import { CATEGORIES } from "../constants/categories";
 
 const EditContentModal = ({
   isOpen,
@@ -20,19 +21,7 @@ const EditContentModal = ({
   const backendUri =
     import.meta.env.VITE_BACKEND_URI || "http://localhost:5000";
 
-  const categories = [
-    "Metaphysics",
-    "Ethics",
-    "Logic",
-    "Aesthetics",
-    "Political Philosophy",
-    "Philosophy of Mind",
-    "Epistemology",
-    "Philosophy of Science",
-    "Eastern Philosophy",
-    "Western Philosophy",
-    "Other",
-  ];
+  const categories = CATEGORIES;
 
   // Populate form when editing
   useEffect(() => {
