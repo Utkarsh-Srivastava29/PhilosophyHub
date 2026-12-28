@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Doubt from "../models/Doubt.js";
 import User from "../models/User.js";
 import Tag from "../models/Tag.js";
@@ -166,57 +167,35 @@ export const createDoubt = async (req, res) => {
   }
 };
 
-export const activateDoubt = async (req, res) => {
+/** Only the author can open or close their own doubt. */
+const setDoubtActive = (isActive) => async (req, res) => {
   try {
     const { id } = req.params;
-    const doubt = await Doubt.findById(id);
-    if (!doubt) {
-      return res.status(404).json({
-        success: false,
-        message: "Doubt not found",
-      });
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid doubt id" });
     }
-    doubt.isActive = true;
+    const doubt = await Doubt.findById(id).select("user isActive");
+    if (!doubt) {
+      return res.status(404).json({ success: false, message: "Doubt not found" });
+    }
+    if (String(doubt.user) !== String(req.user.id)) {
+      return res.status(403).json({ success: false, message: "You can only change your own doubt" });
+    }
+    doubt.isActive = isActive;
     await doubt.save();
     return res.status(200).json({
       success: true,
-      message: "Doubt activated successfully",
+      message: isActive ? "Doubt activated successfully" : "Doubt deactivated successfully",
       doubt,
     });
   } catch (e) {
-    console.error("Error activating doubt:", e);
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    console.error("Error changing doubt status:", e);
+    return res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 };
 
-export const deactivateDoubt = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const doubt = await Doubt.findById(id);
-    if (!doubt) {
-      return res.status(404).json({
-        success: false,
-        message: "Doubt not found",
-      });
-    }
-    doubt.isActive = false;
-    await doubt.save();
-    return res.status(200).json({
-      success: true,
-      message: "Doubt deactivated successfully",
-      doubt,
-    });
-  } catch (e) {
-    console.error("Error deactivating doubt:", e);
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
-  }
-};
+export const activateDoubt = setDoubtActive(true);
+export const deactivateDoubt = setDoubtActive(false);
 
 export const likeDoubt = async (req, res) => {
   try {

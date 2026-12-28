@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   activateDoubt,
+  deactivateDoubt,
   createDoubt,
   dislikeDoubt,
   getAllDoubts,
@@ -14,7 +15,7 @@ router.get("/all", getAllDoubts);
 router.get("/:id", getDoubtById);
 router.post("/create", verifyToken, createDoubt);
 router.put("/:id/active", verifyToken, activateDoubt);
-router.put("/:id/inactive", verifyToken, activateDoubt);
+router.put("/:id/inactive", verifyToken, deactivateDoubt);
 router.put("/:id/like", verifyToken, likeDoubt);
 router.put("/:id/dislike", verifyToken, dislikeDoubt);
 
