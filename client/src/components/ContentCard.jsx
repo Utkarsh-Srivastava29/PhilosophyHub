@@ -20,7 +20,8 @@ const ContentCard = ({ content, onLike, onContentClick, currentUser }) => {
     }
   };
 
-  const isLiked = currentUser && content.likes.includes(currentUser._id);
+  const myId = currentUser?._id || currentUser?.id;
+  const isLiked = Boolean(myId) && (content.likes || []).some((id) => String(id?.user || id) === String(myId));
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6 mb-6 hover:shadow-lg transition-shadow cursor-pointer">

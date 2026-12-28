@@ -10,7 +10,9 @@ import {
 } from "react-icons/fa";
 import ContentCard from "../components/ContentCard";
 import CreateContentModal from "../components/CreateContentModal";
-import { Toaster, toast } from "react-hot-toast";
+import { Toaster } from "react-hot-toast";
+import { CATEGORIES } from "../constants/categories";
+import { useAuth } from "../contexts/AuthContext";
 
 const BACKEND_URI = import.meta.env.VITE_BACKEND_URI || "http://localhost:5000";
 
@@ -29,39 +31,34 @@ const Content = () => {
   const [contents, setContents] = useState([]);
   const [filteredContents, setFilteredContents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+  const { user: currentUser } = useAuth();
   const isPhilosopher = currentUser && currentUser.userType === "philosopher";
 
   useEffect(() => {
     fetchContents();
   }, []);
 
-  const fetchContents = async () => {
+  const fetchContents = async (nextPage = 1) => {
     try {
-      const response = await fetch(`${BACKEND_URI}/api/content`);
-      if (response.ok) {
-        const data = await response.json();
-        console.log("Fetched content data:", data);
-
-        // Handle different response structures
-        const contentArray = data.contents || data.content || data || [];
-        setContents(contentArray);
-        setFilteredContents(contentArray);
-      } else {
-        console.error(
-          "Failed to fetch content:",
-          response.status,
-          response.statusText
-        );
-        setContents([]);
-        setFilteredContents([]);
+      setLoadError("");
+      const response = await fetch(`${BACKEND_URI}/api/content?page=${nextPage}&limit=50`);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || `Server error (${response.status})`);
       }
+      const page = data.contents || [];
+      setContents((prev) => (nextPage === 1 ? page : [...prev, ...page]));
+      setPage(nextPage);
+      setHasMore(Boolean(data.pagination?.hasNextPage));
     } catch (error) {
       console.error("Error fetching contents:", error);
-      setContents([]);
-      setFilteredContents([]);
+      setLoadError(error.message || "Could not load articles.");
+      if (nextPage === 1) setContents([]);
     } finally {
       setLoading(false);
     }
@@ -130,10 +127,19 @@ const Content = () => {
       );
 
       if (response.ok) {
-        const updatedContent = await response.json();
+        const { isLiked, likeCount } = await response.json();
+        const me = currentUser?._id || currentUser?.id;
         setContents((prev) =>
           prev.map((content) =>
-            content._id === contentId ? updatedContent : content
+            content._id === contentId
+              ? {
+                  ...content,
+                  likeCount,
+                  likes: isLiked
+                    ? [...(content.likes || []), me]
+                    : (content.likes || []).filter((id) => String(id) !== String(me)),
+                }
+              : content
           )
         );
       }
@@ -199,18 +205,7 @@ const Content = () => {
             <div className="space-y-4">
               <div>
                 <h3 className="font-semibold mb-2">Categories</h3>
-                {[
-                  "Ethics",
-                  "Metaphysics",
-                  "Logic",
-                  "Epistemology",
-                  "Aesthetics",
-                  "Political Philosophy",
-                  "Philosophy of Mind",
-                  "Philosophy of Religion",
-                  "Philosophy of Science",
-                  "Other",
-                ].map((category) => (
+                {CATEGORIES.map((category) => (
                   <div key={category} className="flex items-center mb-2">
                     <input
                       type="checkbox"
@@ -261,6 +256,16 @@ const Content = () => {
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
                 <p className="text-gray-500">Loading content...</p>
               </div>
+            ) : loadError && contents.length === 0 ? (
+              <div className="text-center py-8 bg-white rounded-lg" role="alert">
+                <p className="text-red-600 mb-3">Articles could not be loaded: {loadError}</p>
+                <button
+                  onClick={() => fetchContents(1)}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  Try again
+                </button>
+              </div>
             ) : !filteredContents || filteredContents.length === 0 ? (
               <div className="text-center py-8 bg-white rounded-lg">
                 <p className="text-gray-500">
@@ -277,6 +282,16 @@ const Content = () => {
                   currentUser={currentUser}
                 />
               ))
+            )}
+            {!loading && hasMore && (
+              <div className="text-center">
+                <button
+                  onClick={() => fetchContents(page + 1)}
+                  className="px-4 py-2 border border-blue-600 text-blue-700 rounded-lg hover:bg-blue-50"
+                >
+                  Load more articles
+                </button>
+              </div>
             )}
           </div>
 
