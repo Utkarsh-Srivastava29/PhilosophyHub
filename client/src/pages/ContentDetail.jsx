@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "../utils/toast";
+import { useAuth } from "../contexts/AuthContext";
 
 const ContentDetail = () => {
   const { id } = useParams();
@@ -9,6 +10,9 @@ const ContentDetail = () => {
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isLiking, setIsLiking] = useState(false);
+  const [commentText, setCommentText] = useState("");
+  const [posting, setPosting] = useState(false);
+  const { isLoggedIn } = useAuth();
 
   const backendUri =
     import.meta.env.VITE_BACKEND_URI || "http://localhost:5000";
@@ -31,6 +35,29 @@ const ContentDetail = () => {
       navigate("/content");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleComment = async (e) => {
+    e.preventDefault();
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+    setPosting(true);
+    try {
+      const { data } = await axios.post(
+        `${backendUri}/api/content/${id}/comment`,
+        { text: commentText },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setContent((prev) => ({ ...prev, comments: [...(prev.comments || []), data.comment] }));
+      setCommentText("");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not post the comment");
+    } finally {
+      setPosting(false);
     }
   };
 
@@ -224,6 +251,51 @@ const ContentDetail = () => {
               </button>
             </div>
           </div>
+
+          {/* Comments */}
+          <section className="px-10 py-8 border-t border-gray-100" aria-labelledby="comments-heading">
+            <h2 id="comments-heading" className="text-xl font-bold text-gray-900 mb-4">
+              Comments ({content.comments?.length || 0})
+            </h2>
+            <ul className="space-y-4 mb-6">
+              {(content.comments || []).map((c) => (
+                <li key={c._id} className="bg-gray-50 rounded-xl p-4">
+                  <p className="text-sm font-semibold text-gray-800">{c.user?.name || "Reader"}</p>
+                  <p className="text-gray-700 mt-1 whitespace-pre-line">{c.text}</p>
+                  <p className="text-xs text-gray-400 mt-2">{new Date(c.createdAt).toLocaleString()}</p>
+                </li>
+              ))}
+            </ul>
+            {isLoggedIn ? (
+              <form onSubmit={handleComment} className="space-y-3">
+                <label htmlFor="comment" className="block text-sm font-medium text-gray-700">
+                  Add a comment
+                </label>
+                <textarea
+                  id="comment"
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  rows={3}
+                  maxLength={2000}
+                  className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  type="submit"
+                  disabled={posting || !commentText.trim()}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {posting ? "Posting..." : "Post comment"}
+                </button>
+              </form>
+            ) : (
+              <p className="text-gray-600">
+                <button onClick={() => navigate("/login")} className="text-blue-600 underline">
+                  Log in
+                </button>{" "}
+                to join the discussion.
+              </p>
+            )}
+          </section>
         </article>
       </div>
     </div>
