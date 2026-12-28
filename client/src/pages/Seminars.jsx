@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 
 const BACKEND_URI = import.meta.env.VITE_BACKEND_URI || "http://localhost:5000";
 
@@ -8,11 +10,43 @@ export default function Seminars() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Sample fallback data for when server is not available
 
   useEffect(() => {
     fetchSeminars();
   }, []);
+
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const myId = user?._id || user?.id;
+  const [registering, setRegistering] = useState(null);
+  const [notice, setNotice] = useState("");
+
+  const register = async (seminar) => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+    setRegistering(seminar._id);
+    setNotice("");
+    try {
+      const { data } = await axios.post(
+        `${BACKEND_URI}/api/seminars/${seminar._id}/register`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setSeminars((prev) =>
+        prev.map((s) =>
+          s._id === seminar._id ? { ...s, attendees: [...(s.attendees || []), myId] } : s
+        )
+      );
+      setNotice(data.message || "You are registered.");
+    } catch (error) {
+      setNotice(error.response?.data?.message || "Registration failed. Please try again.");
+    } finally {
+      setRegistering(null);
+    }
+  };
 
   const fetchSeminars = async () => {
     try {
@@ -100,6 +134,12 @@ export default function Seminars() {
         </p>
       </div>
 
+      {notice && (
+        <p role="status" className="text-center text-gray-800 mb-6">
+          {notice}
+        </p>
+      )}
+
       {/* Seminars Grid */}
       {seminars.length === 0 ? (
         <div className="text-center py-12">
@@ -182,6 +222,27 @@ export default function Seminars() {
                     </div>
                   </div>
                 </div>
+
+                {/* Registration */}
+                {(() => {
+                  const attendees = seminar.attendees || [];
+                  const going = attendees.some((a) => String(a?._id || a) === String(myId));
+                  const full = attendees.length >= (seminar.maxAttendees || 50);
+                  return (
+                    <div className="mt-6 flex items-center justify-between">
+                      <span className="text-gray-300 text-sm">
+                        {attendees.length} / {seminar.maxAttendees || 50} registered
+                      </span>
+                      <button
+                        onClick={() => register(seminar)}
+                        disabled={going || full || registering === seminar._id}
+                        className="px-4 py-2 rounded-lg bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {going ? "Registered" : full ? "Full" : registering === seminar._id ? "Registering..." : "Register"}
+                      </button>
+                    </div>
+                  );
+                })()}
               </div>
             ))}
         </div>

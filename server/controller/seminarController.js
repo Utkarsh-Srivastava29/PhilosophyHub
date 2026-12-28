@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Seminar from "../models/Seminar.js";
 import User from "../models/User.js";
 
@@ -168,7 +169,10 @@ export const registerForSeminar = async (req, res) => {
     const { id: userId } = req.user;
     const { seminarId } = req.params;
 
-    const seminar = await Seminar.findById(seminarId);
+    if (!mongoose.Types.ObjectId.isValid(seminarId)) {
+      return res.status(400).json({ success: false, message: "Invalid seminar id" });
+    }
+    const seminar = await Seminar.findById(seminarId).select("attendees").lean();
     if (!seminar) {
       return res.status(404).json({
         success: false,
@@ -177,25 +181,30 @@ export const registerForSeminar = async (req, res) => {
     }
 
     // Check if already registered
-    if (seminar.attendees.includes(userId)) {
+    if (seminar.attendees.some((a) => String(a) === String(userId))) {
       return res.status(400).json({
         success: false,
         message: "Already registered for this seminar",
       });
     }
 
-    // Check if seminar is full
-    if (seminar.attendees.length >= seminar.maxAttendees) {
+    // Add the user only if they are not in the list and a seat is free, in one atomic update,
+    // so two people cannot take the last seat at the same time.
+    const updated = await Seminar.findOneAndUpdate(
+      {
+        _id: seminarId,
+        attendees: { $ne: userId },
+        $expr: { $lt: [{ $size: "$attendees" }, "$maxAttendees"] },
+      },
+      { $push: { attendees: userId } },
+      { new: true }
+    );
+    if (!updated) {
       return res.status(400).json({
         success: false,
         message: "Seminar is full",
       });
     }
-
-    // Add user to attendees
-    await Seminar.findByIdAndUpdate(seminarId, {
-      $push: { attendees: userId },
-    });
 
     return res.status(200).json({
       success: true,
