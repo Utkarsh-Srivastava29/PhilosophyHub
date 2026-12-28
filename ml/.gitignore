@@ -1,0 +1,8 @@
+# Downloaded books and generated passages (rebuild with `python data.py`)
+school_classifier/data/
+# Model weights and experiment databases
+**/checkpoints/
+**/mlflow.db
+**/mlruns/
+**/__pycache__/
+**/.pytest_cache/
