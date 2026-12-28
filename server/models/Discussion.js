@@ -27,4 +27,6 @@ const discussionSchema = new mongoose.Schema({
     }]
 }, { timestamps: true });
 
+discussionSchema.index({ createdAt: -1 });
+
 export default mongoose.model('Discussion', discussionSchema);

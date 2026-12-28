@@ -95,7 +95,8 @@ export const getAllSeminars = async (req, res) => {
 
     const seminars = await Seminar.find(query)
       .populate("host", "name email expertise")
-      .sort({ date: 1 });
+      .sort({ date: 1 })
+      .lean();
 
     return res.status(200).json({
       success: true,

@@ -26,4 +26,6 @@ const responseSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 
+responseSchema.index({ doubt: 1, createdAt: 1 });
+
 export default mongoose.model('Response', responseSchema);

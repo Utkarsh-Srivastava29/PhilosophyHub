@@ -29,4 +29,6 @@ const doubtSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 
+doubtSchema.index({ isActive: 1, createdAt: -1 });
+
 export default mongoose.model('Doubt', doubtSchema);

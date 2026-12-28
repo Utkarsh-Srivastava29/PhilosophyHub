@@ -95,6 +95,11 @@ const contentSchema = new mongoose.Schema(
   }
 );
 
+// Indexes for the feed (published, newest first), category filter and author profile.
+contentSchema.index({ status: 1, createdAt: -1 });
+contentSchema.index({ status: 1, category: 1, createdAt: -1 });
+contentSchema.index({ author: 1, createdAt: -1 });
+
 // Virtual for like count
 contentSchema.virtual("likeCount").get(function () {
   return this.likes.length;

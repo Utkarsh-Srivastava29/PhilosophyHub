@@ -1,6 +1,7 @@
 import Content from "../models/Content.js";
 import User from "../models/User.js";
 import mongoose from "mongoose";
+import { listContent, parsePaging } from "../utils/contentList.js";
 
 // Create new content (Philosophers only)
 const createContent = async (req, res) => {
@@ -70,44 +71,21 @@ const createContent = async (req, res) => {
 // Get all published content with pagination and filters
 const getAllContent = async (req, res) => {
   try {
-    const {
-      page = 1,
-      limit = 10,
-      category,
-      search,
-      sortBy = "createdAt",
-      sortOrder = "desc",
-    } = req.query;
+    const { category, search } = req.query;
+    const paging = parsePaging(req.query);
 
-    // Build filter object
     const filter = { status: "published" };
-
-    if (category && category !== "all") {
-      filter.category = category;
-    }
-
+    if (category && category !== "all") filter.category = category;
     if (search) {
+      const safe = String(search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       filter.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { description: { $regex: search, $options: "i" } },
+        { title: { $regex: safe, $options: "i" } },
+        { description: { $regex: safe, $options: "i" } },
       ];
     }
 
-    // Calculate pagination
-    const skip = (page - 1) * limit;
-    const sortOptions = { [sortBy]: sortOrder === "desc" ? -1 : 1 };
-
-    // Get content with pagination
-    const content = await Content.find(filter)
-      .populate("author", "name email")
-      .sort(sortOptions)
-      .skip(skip)
-      .limit(parseInt(limit))
-      .lean();
-
-    // Get total count for pagination
-    const totalContent = await Content.countDocuments(filter);
-    const totalPages = Math.ceil(totalContent / limit);
+    const { items: content, total: totalContent, totalPages } = await listContent(filter, paging);
+    const page = paging.page;
 
     res.json({
       success: true,
@@ -172,23 +150,18 @@ const getMyContent = async (req, res) => {
     }
 
     const userId = req.user.id || req.user._id;
-    const { page = 1, limit = 10 } = req.query;
-    const skip = (page - 1) * limit;
+    const paging = parsePaging({ page: req.query.page, limit: req.query.limit });
 
     // Convert string ID to ObjectId if necessary
     const authorId = mongoose.Types.ObjectId.isValid(userId)
       ? new mongoose.Types.ObjectId(userId)
       : userId;
 
-    const contents = await Content.find({ author: authorId })
-      .populate("author", "name email")
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(parseInt(limit))
-      .lean();
-
-    const totalContent = await Content.countDocuments({ author: authorId });
-    const totalPages = Math.ceil(totalContent / limit);
+    const { items: contents, total: totalContent, totalPages } = await listContent(
+      { author: authorId },
+      paging
+    );
+    const page = paging.page;
 
     res.json({
       success: true,

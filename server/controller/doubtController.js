@@ -38,14 +38,18 @@ const formatTimeAgo = (date) => {
 
 export const getAllDoubts = async (req, res) => {
   try {
+    // Plain objects (lean) and only the fields the page shows.
     const doubts = await Doubt.find({ isActive: true })
-      .populate({ path: "user", select: "name email userType" })
+      .select("question tags user responses likes createdAt")
+      .populate({ path: "user", select: "name userType" })
       .populate({ path: "tags", select: "name" })
       .populate({
         path: "responses",
-        populate: { path: "user", select: "name email userType" },
+        select: "response user createdAt",
+        populate: { path: "user", select: "name userType" },
       })
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     const formattedDoubts = doubts.map((doubt) => ({
       id: doubt._id,
