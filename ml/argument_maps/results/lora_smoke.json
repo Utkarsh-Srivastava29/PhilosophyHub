@@ -1,0 +1,14 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "lora_rank": 16,
+  "train_examples": 10,
+  "eval_examples": 2,
+  "steps": 8,
+  "train_seconds": 1039.3,
+  "smoke_test": true,
+  "before": null,
+  "after": {
+    "valid_json_rate": 0.0,
+    "node_type_f1": 0.0
+  }
+}
