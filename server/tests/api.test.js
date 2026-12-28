@@ -117,3 +117,9 @@ test("login is rate limited", async () => {
   for (let i = 0; i < 6; i++) last = await send("POST", "/api/auth/login", { email: "x@y.z", password: "p" }, { "content-type": "application/json" });
   assert.equal(last.status, 429);
 });
+
+test("health reports a connected database", async () => {
+  const { status, body } = await get("/api/health");
+  assert.equal(status, 200);
+  assert.equal(body.db.state, "connected");
+});

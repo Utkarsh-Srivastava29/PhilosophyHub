@@ -2,6 +2,7 @@ import express, { json } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import { dbStatus, requireDb } from "./db.js";
 import authRouter from "./routes/authRoutes.js";
 import contentRouter from "./routes/contentRoutes.js";
 import seminarRouter from "./routes/seminarRoutes.js";
@@ -55,6 +56,16 @@ const authLimiter = rateLimit({
 });
 app.use("/api/auth", authLimiter);
 
+// Health check: reports whether the database is reachable (and why not), without secrets.
+app.get("/api/health", (req, res) => {
+  const db = dbStatus();
+  res.status(db.state === "connected" ? 200 : 503).json({ success: db.state === "connected", db });
+});
+
+// Every data route waits for the database connection, or fails fast with a clear 503.
+const NO_DB = new Set(["/api/health", "/api/test"]);
+app.use("/api", (req, res, next) => (NO_DB.has(req.originalUrl.split("?")[0]) ? next() : requireDb(req, res, next)));
+
 app.use((req, res, next) => {
   next();
 });
@@ -79,6 +90,7 @@ app.get("/", (req, res) => {
       content: "/api/content",
       seminars: "/api/seminars",
       doubts: "/api/doubts",
+      health: "/api/health",
       responses: "/api/responses",
       discussions: "/api/discussions",
       comments: "/api/comments",
@@ -96,7 +108,6 @@ app.get("/api/test", (req, res) => {
     env: {
       mongoExists: !!process.env.MONGO_URI,
       jwtExists: !!process.env.JWT_SECRET,
-      port: process.env.PORT,
       nodeEnv: process.env.NODE_ENV,
     },
   });
