@@ -1,124 +1,43 @@
-import Comment from "../models/Comment";
-import Discussion from "../models/Discussion";
+import mongoose from "mongoose";
+import Comment from "../models/Comment.js";
+import Discussion from "../models/Discussion.js";
 
-export const createComment = async (req,res) => {
-    try{
-        const {id : userId} = req.user;
-        const { id : discussionId, content } = req.body;
-        if(!discussionId || !content){
-            return res.status(400).json({
-                message: "Discussion ID and content are required",
-                success: false,
-            });
-        }
-        const discussion = await Discussion.findById(discussionId);
-        if(!discussion){
-            return res.status(404).json({
-                message: "Discussion not found",
-                success: false,
-            });
-        }
-        const comment = await Comment.create({
-            user: userId,
-            discussion: discussionId,
-            content,
-        });
-        discussion.comments.push(comment._id);
-        await discussion.save();
-        return res.status(201).json({
-            message: "Comment Added Successfully",
-            success: true
-        })
-    }
-    catch(e){
-        return res.status(500).json({
-            message: "Internal Server Error",
-            succes: false
-        })
-    }
-}
+const isId = (id) => mongoose.Types.ObjectId.isValid(id);
+const fail = (res, status, message) => res.status(status).json({ success: false, message });
 
-export const likeComment = async(req,res) => {
-    try{
-        const {id : commentId} = req.params;
-        if(!commentId){
-            return res.status(400).json({
-                success: false,
-                message: "Invalid Url"
-            })
-        }
-        const comment = await Comment.findById(commentId);
-        if(!comment){
-            return res.status(400).json({
-                success: false,
-                message: "Comment Not Found"
-            })
-        }
-        const {id: userId} = req.user
-        if(comment.likes.includes(userId)){
-            return res.status(201).json({
-                success: false,
-                message: "Liked Successfully",
-                liked: true,
-                likesCount: comment.likes.length
-            })
-        }
-        comment.likes.push(userId)
-        await comment.save();
-        return res.status(201).json({
-                success: false,
-                message: "Liked Successfully",
-                liked: true,
-                likesCount: comment.likes.length
-        })
-    }
-    catch(e){
-        return res.status(500).json({
-            succes: false,
-            message: "Internal Server Error"
-        })
-    }
-}
+export const createComment = async (req, res) => {
+  try {
+    const { id: discussionId, content } = req.body;
+    if (!isId(discussionId) || !content?.trim()) return fail(res, 400, "Discussion ID and content are required");
+    const exists = await Discussion.exists({ _id: discussionId });
+    if (!exists) return fail(res, 404, "Discussion not found");
+    const comment = await Comment.create({ user: req.user.id, discussion: discussionId, content: content.trim() });
+    await Discussion.updateOne({ _id: discussionId }, { $push: { comments: comment._id } });
+    return res.status(201).json({ success: true, message: "Comment added successfully", comment });
+  } catch (e) {
+    console.error("Error creating comment:", e);
+    return fail(res, 500, "Internal Server Error");
+  }
+};
 
-export const dislikeComment = async(req,res) => {
-    try{
-        const {id : commentId} = req.params;
-        if(!commentId){
-            return res.status(400).json({
-                success: false,
-                message: "Invalid Url"
-            })
-        }
-        const comment = await Comment.findById(commentId);
-        if(!comment){
-            return res.status(400).json({
-                success: false,
-                message: "Comment Not Found"
-            })
-        }
-        const {id: userId} = req.user
-        if(!comment.likes.includes(userId)){
-            return res.status(201).json({
-                success: false,
-                message: "Disiked Successfully",
-                liked: false
-            })
-        }
-        comment.likes = comment.likes.filter((like) => {
-            if(like.toString()===userId) return false;
-            return true;
-        })
-        comment.save();
-        return res.status(201).json({
-            success: false,
-                message: "Disliked Successfully",
-                liked: false
-        })
-    }
-    catch(e){
-        return res.status(500).json({
-            succes: false,
-            message: "Internal Server Error"
-        })
-    }
-}
+const setLike = (liked) => async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!isId(id)) return fail(res, 400, "Invalid comment id");
+    const update = liked ? { $addToSet: { likes: req.user.id } } : { $pull: { likes: req.user.id } };
+    const comment = await Comment.findByIdAndUpdate(id, update, { new: true, projection: { likes: 1 } }).lean();
+    if (!comment) return fail(res, 404, "Comment not found");
+    return res.status(200).json({
+      success: true,
+      liked,
+      message: liked ? "Comment liked successfully" : "Like removed",
+      likesCount: comment.likes.length,
+    });
+  } catch (e) {
+    console.error("Error updating comment like:", e);
+    return fail(res, 500, "Internal Server Error");
+  }
+};
+
+export const likeComment = setLike(true);
+export const dislikeComment = setLike(false);

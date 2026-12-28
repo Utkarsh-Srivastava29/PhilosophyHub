@@ -24,6 +24,5 @@ const otpSchema = new mongoose.Schema({
     }
 },{timestamps: true});
 
-otpSchema.index({email: 1});
 
 export default mongoose.model('Otp', otpSchema);

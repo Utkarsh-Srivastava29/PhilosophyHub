@@ -1,6 +1,6 @@
 import { Router } from "express";
 import {verifyToken} from "../middleware/auth.js";  
-import { createDiscussion, dislikeDiscussion, getAllDiscussions, getDiscussionById, likeDiscussion, updateDiscussion } from "../controller/discussionController";
+import { createDiscussion, dislikeDiscussion, getAllDiscussions, getDiscussionById, likeDiscussion, updateDiscussion } from "../controller/discussionController.js";
 
 const router = Router();
 

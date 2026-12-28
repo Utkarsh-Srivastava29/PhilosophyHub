@@ -16,5 +16,4 @@ const tagSchema = new mongoose.Schema({
     }],
 })
 
-tagSchema.index({ name: 1 });
 export default mongoose.model('Tag', tagSchema);
