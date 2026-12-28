@@ -1,0 +1,13 @@
+# API plus an MLflow UI over the experiment database written by train_lora.py.
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.17.2
+    command: mlflow ui --host 0.0.0.0 --port 5001 --backend-store-uri sqlite:////mlflow/mlflow.db
+    ports: ["5001:5001"]
+    volumes: ["./:/mlflow"]
