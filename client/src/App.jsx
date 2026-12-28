@@ -10,6 +10,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Profile from "./pages/profile";
 import PhilosopherProfile from "./pages/PhilosopherProfile";
+import ArgumentMap from "./pages/ArgumentMap";
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
         <Route path="/content/:id" element={<ContentDetail />} />
         <Route path="/doubts" element={<Doubts />} />
         <Route path="/seminars" element={<Seminars />} />
+        <Route path="/argument-map" element={<ArgumentMap />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/profile" element={<Profile />} />

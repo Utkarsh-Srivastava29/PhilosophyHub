@@ -76,6 +76,17 @@ const Navbar = () => {
             >
               Seminars
             </NavLink>
+
+            <NavLink
+              to="/argument-map"
+              className={({ isActive }) =>
+                `hover:text-gray-300 transition-colors duration-200 ${
+                  isActive ? "text-blue-400 border-b-2 border-blue-400" : ""
+                }`
+              }
+            >
+              Argument Map
+            </NavLink>
           </div>
 
           {/* Auth Buttons */}
