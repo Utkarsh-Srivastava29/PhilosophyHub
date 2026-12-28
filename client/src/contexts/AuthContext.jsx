@@ -32,7 +32,7 @@ export const AuthProvider = ({ children }) => {
           setUser(response.data.user);
           setIsLoggedIn(true);
         }
-      } catch (error) {
+      } catch {
         // Token is invalid, remove it
         localStorage.removeItem("token");
         setIsLoggedIn(false);

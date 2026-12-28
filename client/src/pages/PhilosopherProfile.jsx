@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
 import CreateSeminarModal from "../components/CreateSeminarModal";
 import CreateContentModal from "../components/CreateContentModal";
 import EditContentModal from "../components/EditContentModal";
