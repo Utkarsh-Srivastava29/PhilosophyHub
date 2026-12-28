@@ -16,8 +16,8 @@ Add these variables:
 
 | Variable Name | Value                                                                             | Description                                                             |
 | ------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `MONGO_URI`   | `mongodb+srv://stutkarsh291:stutkarsh@cluster0.pxqskap.mongodb.net/philosophyhub` | MongoDB Atlas connection string                                         |
-| `JWT_SECRET`  | `123321`                                                                          | JWT secret for authentication (⚠️ Use a stronger secret in production!) |
+| `MONGO_URI`   | `mongodb+srv://<db-user>:<db-password>@<cluster-host>/philosophyhub?retryWrites=true&w=majority` | MongoDB Atlas connection string                                         |
+| `JWT_SECRET`  | `<a long random string>`                                                                          | JWT secret for authentication (⚠️ Use a stronger secret in production!) |
 | `PORT`        | `5000`                                                                            | Server port                                                             |
 | `CLIENT_URL`  | `https://your-frontend-app.vercel.app`                                            | Your frontend URL (update after frontend deploy)                        |
 
@@ -27,8 +27,8 @@ Add these variables:
 | ------------- | --------------------- | ----------------------- |
 | `SMTP_HOST`   | `smtp.gmail.com`      | SMTP server host        |
 | `SMTP_PORT`   | `587`                 | SMTP server port        |
-| `SMTP_USER`   | `lks992004@gmail.com` | Your email address      |
-| `SMTP_PASS`   | `yjuk ckrm qtcu nabi` | Your Gmail app password |
+| `SMTP_USER`   | `your-email@gmail.com` | Your email address      |
+| `SMTP_PASS`   | `your-gmail-app-password` | Your Gmail app password |
 
 ---
 

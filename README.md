@@ -23,7 +23,7 @@ articles, doubts and answers, discussions and comments, and seminars.
 - OTPs are generated with `crypto.randomInt`, and repeated wrong attempts block the email for a while.
 - Login, signup and OTP are rate-limited: 30 attempts per 15 minutes per IP.
 - Security headers (helmet), and JSON bodies are capped at 100 KB.
-- Only the author can edit or delete their own article, discussion, seminar or doubt.
+- Only the author can edit or delete their own article, discussion or seminar, or open and close their own doubt.
 - Search input is escaped before it reaches a regular expression.
 
 **Performance.** List endpoints use compound indexes, lean queries and an aggregation that skips full
@@ -62,9 +62,15 @@ Hinglish or English and hear the map read back in Hindi through Sarvam AI. Parts
 
 See [`ml/argument_maps/README.md`](ml/argument_maps/README.md).
 
+## Deploying
+
+Pushing to `main` runs CI. The two Vercel projects (API in `server`, website in `client`) then deploy
+the new commit. Step-by-step instructions, including MongoDB Atlas settings and the `/api/health` check,
+are in [DEPLOYMENT.md](DEPLOYMENT.md#updating-the-live-site-after-a-change).
+
 ## Local setup
 
 See [LOCAL_SETUP.md](LOCAL_SETUP.md) and [DEPLOYMENT.md](DEPLOYMENT.md). In short:
-- **API:** `server/.env` from `.env.example`, then `npm start` on port 5000.
+- **API:** `server/.env` from `.env.example`, then `npm start` on port 5000. To try it with sample data and no database setup, run `node bench/devserver.js`.
 - **Web app:** `client/.env` with `VITE_BACKEND_URI` and `VITE_ARGMAP_URI`, then `npm run dev`.
 - **Argument-map service:** `uvicorn argmap.api:app` on port 8000.

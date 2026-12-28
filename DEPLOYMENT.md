@@ -2,6 +2,37 @@
 
 This guide will help you deploy both the frontend (client) and backend (server) to Vercel.
 
+## Updating the live site after a change
+
+The site is two Vercel projects built from this repository: the **API** (root directory `server`)
+and the **website** (root directory `client`).
+
+1. **Push to `main`.** CI (GitHub → Actions) runs the API tests, the argument-map tests and the client
+   build. Fix anything red before deploying.
+2. **Deploy.** If a project is connected to this repository, Vercel deploys every push to `main` by itself.
+   If not, open the project → **Deployments** → **⋯** on the newest deployment → **Redeploy**.
+   - To connect a project: **Settings → Git** → connect `Utkarsh-Srivastava29/PhilosophyHub`,
+     production branch `main`.
+   - Set the root directory under **Settings → General → Root Directory**: `server` for the API,
+     `client` for the website.
+3. **Environment variables changed?** Edit them in **Settings → Environment Variables**, then redeploy.
+   Vercel only reads them at deploy time, and `VITE_*` values are baked into the website build.
+4. **Check the deploy.**
+   - Open `https://<api-project>.vercel.app/api/health`. It returns `"state": "connected"`, or the
+     reason the database is unreachable (wrong password, host not found, IP not allowed or paused cluster).
+   - Open the website and load **Content**, **Doubts** and **Seminars**.
+
+**MongoDB Atlas.** Under **Network Access**, allow `0.0.0.0/0`, because Vercel has no fixed IP addresses.
+Free clusters pause after a long idle period: press **Resume** on the cluster page if it shows *Paused*.
+
+**Argument-map service (optional).** It is a Docker app in `ml/argument_maps`, so deploy it on a Docker
+host such as Render:
+1. Create a new **Web Service** from this repository with root directory `ml/argument_maps`.
+2. Set `SARVAM_API_KEY` and `CORS_ORIGINS=https://<website>.vercel.app`.
+3. Set `VITE_ARGMAP_URI` in the website project to the service URL and redeploy the website.
+
+---
+
 ## Prerequisites
 
 1. A Vercel account (sign up at https://vercel.com)
@@ -37,8 +68,10 @@ In the Vercel project settings, add these environment variables:
 MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/philosophyhub?retryWrites=true&w=majority
 JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
 PORT=5000
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASSWORD=your-app-specific-password
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-app-specific-password
 CLIENT_URL=https://your-frontend-url.vercel.app
 ```
 
@@ -144,8 +177,10 @@ Visit these endpoints:
 MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/philosophyhub
 JWT_SECRET=your-super-secret-jwt-key
 PORT=5000
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASSWORD=your-app-password
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-app-password
 CLIENT_URL=https://your-frontend.vercel.app
 ```
 

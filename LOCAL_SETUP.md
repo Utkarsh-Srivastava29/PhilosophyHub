@@ -40,8 +40,10 @@ Edit `server/.env`:
 MONGO_URI=mongodb+srv://your-username:your-password@cluster.mongodb.net/philosophyhub
 JWT_SECRET=your-secret-key-min-32-characters
 PORT=5000
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASSWORD=your-gmail-app-password
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-gmail-app-password
 CLIENT_URL=http://localhost:5173
 ```
 

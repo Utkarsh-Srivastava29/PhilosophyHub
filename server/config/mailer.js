@@ -2,19 +2,20 @@ import { createTransport } from 'nodemailer';
 import { configDotenv } from 'dotenv';
 configDotenv();
 export const transporter = createTransport({
-    host: process.env.SMTP_HOST,
-    port: process.env.SMTP_PORT,
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: Number(process.env.SMTP_PORT || 587),
     secure: false,
     auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+        // SMTP_* is preferred; EMAIL_USER/EMAIL_PASSWORD are accepted from older setups.
+        user: process.env.SMTP_USER || process.env.EMAIL_USER,
+        pass: process.env.SMTP_PASS || process.env.EMAIL_PASSWORD,
     },
 })
 
 export const otpMailOptions = (otp,email) => {return {
     from:{
       name: "Philosophy Hub",
-      address: process.env.SMTP_USER,
+      address: process.env.SMTP_USER || process.env.EMAIL_USER,
     },
     to: email,
     subject: "Otp Verification Email",

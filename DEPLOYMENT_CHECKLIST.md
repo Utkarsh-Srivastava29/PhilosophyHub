@@ -37,8 +37,8 @@ Go to Project Settings → Environment Variables and add:
 | `MONGO_URI`      | `mongodb+srv://user:pass@cluster.mongodb.net/philosophyhub` |
 | `JWT_SECRET`     | `your-random-32-character-secret-key`                       |
 | `PORT`           | `5000`                                                      |
-| `EMAIL_USER`     | `your-email@gmail.com`                                      |
-| `EMAIL_PASSWORD` | `your-gmail-app-password`                                   |
+| `SMTP_USER`      | `your-email@gmail.com`                                      |
+| `SMTP_PASS`      | `your-gmail-app-password`                                   |
 | `CLIENT_URL`     | (Leave empty for now, update after frontend deploy)         |
 
 ### 3. Get Backend URL
