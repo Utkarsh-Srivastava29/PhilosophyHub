@@ -9,166 +9,8 @@ export default function Seminars() {
   const [error, setError] = useState("");
 
   // Sample fallback data for when server is not available
-  const sampleSeminars = [
-    {
-      _id: "sample1",
-      title:
-        "Vedanta Philosophy: Understanding Advaita and the Nature of Brahman",
-      description:
-        "Explore the fundamental principles of Vedanta and its impact on Indian philosophy",
-      hostName: "Dr. Priya Sharma",
-      place: "India Habitat Centre, Lodhi Road, Delhi",
-      date: "2025-10-15",
-      timing: { startTime: "2:00 PM", endTime: "4:00 PM" },
-      tags: ["Vedanta", "Indian Philosophy", "Advaita"],
-      status: "upcoming",
-      maxAttendees: 50,
-      attendees: [],
-      imageUrl:
-        "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=400&h=250&fit=crop",
-    },
-    {
-      _id: "sample2",
-      title: "Buddhist Philosophy: The Four Noble Truths and Madhyamaka School",
-      description:
-        "Understanding the Four Noble Truths and the path to enlightenment",
-      hostName: "Prof. Rajesh Kumar",
-      place: "Nalanda University, Bihar",
-      date: "2025-10-22",
-      timing: { startTime: "10:00 AM", endTime: "12:00 PM" },
-      tags: ["Buddhism", "Mindfulness", "Madhyamaka"],
-      status: "upcoming",
-      maxAttendees: 40,
-      attendees: [],
-      imageUrl:
-        "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&h=250&fit=crop",
-    },
-    {
-      _id: "sample3",
-      title:
-        "Yoga Philosophy: The Eight Limbs of Patanjali and Self-Realization",
-      description:
-        "Discover the spiritual and philosophical foundations of yoga practice",
-      hostName: "Dr. Anita Desai",
-      place: "Bal Bhavan Auditorium, Gomti Nagar, Lucknow",
-      date: "2025-11-05",
-      timing: { startTime: "3:00 PM", endTime: "5:00 PM" },
-      tags: ["Yoga", "Patanjali", "Self-Realization"],
-      status: "upcoming",
-      maxAttendees: 60,
-      attendees: [],
-      imageUrl:
-        "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=250&fit=crop",
-    },
-    {
-      _id: "sample4",
-      title:
-        "Kashmir Shaivism: Consciousness and Divine Energy in Trika Philosophy",
-      description:
-        "Explore the mystical traditions of Kashmir Shaivism and consciousness studies",
-      hostName: "Prof. Vikram Singh",
-      place: "University of Kashmir, Srinagar",
-      date: "2025-11-12",
-      timing: { startTime: "11:00 AM", endTime: "1:00 PM" },
-      tags: ["Kashmir Shaivism", "Consciousness", "Trika"],
-      status: "upcoming",
-      maxAttendees: 35,
-      attendees: [],
-      imageUrl:
-        "https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=400&h=250&fit=crop",
-    },
-    {
-      _id: "sample5",
-      title: "Samkhya Philosophy: Dualism, Purusha, and Prakriti",
-      description:
-        "Understanding the fundamental dualism in Samkhya philosophical system",
-      hostName: "Dr. Meera Krishnan",
-      place: "Rajghat Education Centre, Varanasi",
-      date: "2025-11-19",
-      timing: { startTime: "9:00 AM", endTime: "11:00 AM" },
-      tags: ["Samkhya", "Dualism", "Purusha"],
-      status: "upcoming",
-      maxAttendees: 45,
-      attendees: [],
-      imageUrl:
-        "https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&h=250&fit=crop",
-    },
-    {
-      _id: "sample6",
-      title:
-        "Jain Philosophy: Ahimsa, Anekantavada, and the Ethics of Non-Violence",
-      description:
-        "Exploring Jain principles of non-violence and multiple perspectives",
-      hostName: "Prof. Arjun Mehta",
-      place: "Jain Vishva Bharati Institute, Rajasthan",
-      date: "2025-12-03",
-      timing: { startTime: "4:00 PM", endTime: "6:00 PM" },
-      tags: ["Jainism", "Ahimsa", "Anekantavada"],
-      status: "upcoming",
-      maxAttendees: 55,
-      attendees: [],
-      imageUrl:
-        "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=400&h=250&fit=crop",
-    },
-    {
-      _id: "sample7",
-      title:
-        "Postmodernism and Deconstruction: Derrida, Foucault, and the Critique of Truth",
-      description:
-        "Examining postmodern philosophical challenges to traditional concepts",
-      hostName: "Dr. Kavita Iyer",
-      place: "Constitution Club of India, Rafi Marg, Delhi",
-      date: "2025-12-10",
-      timing: { startTime: "3:00 PM", endTime: "5:00 PM" },
-      tags: ["Postmodernism", "Deconstruction", "Critical Theory"],
-      status: "upcoming",
-      maxAttendees: 70,
-      attendees: [],
-      imageUrl:
-        "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=250&fit=crop",
-    },
-    {
-      _id: "sample8",
-      title:
-        "Feminist Philosophy: Gender, Power, and the Reconstruction of Knowledge",
-      description:
-        "Exploring feminist critiques and contributions to philosophical discourse",
-      hostName: "Prof. Sunita Reddy",
-      place: "University of Mumbai, Maharashtra",
-      date: "2025-12-17",
-      timing: { startTime: "2:00 PM", endTime: "4:00 PM" },
-      tags: ["Feminism", "Gender Studies", "Epistemology"],
-      status: "upcoming",
-      maxAttendees: 65,
-      attendees: [],
-      imageUrl:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=250&fit=crop",
-    },
-    {
-      _id: "sample9",
-      title:
-        "Philosophy of Technology: AI, Digital Ethics, and Human Enhancement",
-      description:
-        "Examining ethical implications of technology and artificial intelligence",
-      hostName: "Dr. Rohit Gupta",
-      place: "Sangam Kala Group Auditorium, Hazratganj, Lucknow",
-      date: "2025-12-24",
-      timing: { startTime: "10:00 AM", endTime: "12:00 PM" },
-      tags: ["Technology", "AI Ethics", "Digital Philosophy"],
-      status: "upcoming",
-      maxAttendees: 80,
-      attendees: [],
-      imageUrl:
-        "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=400&h=250&fit=crop",
-    },
-  ];
 
   useEffect(() => {
-    // Immediately show sample data to prevent empty state
-    setSeminars(sampleSeminars);
-    setLoading(false);
-
-    // Then try to fetch from API
     fetchSeminars();
   }, []);
 
@@ -176,36 +18,14 @@ export default function Seminars() {
     try {
       setLoading(true);
       setError("");
-      const response = await axios.get(`${BACKEND_URI}/api/seminars`);
-
-      // Ensure response.data is an array
-      const seminarData = response.data;
-      console.log("Fetched seminar data from API:", seminarData);
-      if (Array.isArray(seminarData) && seminarData.length > 0) {
-        console.log("Setting seminars from array:", seminarData);
-        seminarData.forEach((sem, idx) => {
-          console.log(`Seminar ${idx} [${sem.title}] - image:`, sem.image);
-        });
-        setSeminars(seminarData);
-      } else if (
-        seminarData &&
-        Array.isArray(seminarData.seminars) &&
-        seminarData.seminars.length > 0
-      ) {
-        console.log("Setting seminars from object:", seminarData.seminars);
-        seminarData.seminars.forEach((sem, idx) => {
-          console.log(`Seminar ${idx} [${sem.title}] - image:`, sem.image);
-        });
-        setSeminars(seminarData.seminars);
-      } else {
-        // If API returns empty array, keep sample data
-        console.log("API returned empty data, keeping sample seminars");
-      }
+      const { data } = await axios.get(`${BACKEND_URI}/api/seminars`);
+      setSeminars(Array.isArray(data) ? data : data?.seminars || []);
     } catch (error) {
       console.error("Error fetching seminars:", error);
-      console.log("Server not available, keeping sample data");
-      // Keep sample data when server is not available
-      setError(""); // Don't show error when using fallback data
+      setError(
+        error.response?.data?.message ||
+          "Seminars could not be loaded. Please check your connection and try again."
+      );
     } finally {
       setLoading(false);
     }
