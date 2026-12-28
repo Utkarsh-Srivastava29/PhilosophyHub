@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { otpMailOptions, transporter } from "../config/mailer.js";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
+import { randomInt } from "crypto";
 // const jwt = require("jsonwebtoken");
 export const sendOtp = async (req, res) => {
   try {
@@ -22,7 +23,7 @@ export const sendOtp = async (req, res) => {
       });
     }
     // Generate 6 digit OTP
-    const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    const generatedOtp = randomInt(100000, 1000000).toString();
     const mailOptions = otpMailOptions(generatedOtp, email);
 
     // Hash OTP

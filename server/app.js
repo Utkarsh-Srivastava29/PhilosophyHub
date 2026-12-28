@@ -1,5 +1,7 @@
 import express, { json } from "express";
 import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import authRouter from "./routes/authRoutes.js";
 import contentRouter from "./routes/contentRoutes.js";
 import seminarRouter from "./routes/seminarRoutes.js";
@@ -10,6 +12,8 @@ import commentRouter from "./routes/commentRoutes.js";
 
 
 const app = express();
+// Behind Vercel/other proxies: use the client IP from X-Forwarded-For for rate limiting.
+app.set("trust proxy", 1);
 
 // Middleware
 const allowedOrigins = [
@@ -37,7 +41,19 @@ app.use(
     credentials: true,
   })
 );
-app.use(json());
+app.use(helmet());
+app.use(json({ limit: "100kb" }));
+
+// Brute-force protection for login, signup and OTP (disabled in tests via RATE_LIMIT_OFF).
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: Number(process.env.AUTH_RATE_LIMIT || 30),
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: () => process.env.RATE_LIMIT_OFF === "1",
+  message: { success: false, message: "Too many attempts. Please try again in 15 minutes." },
+});
+app.use("/api/auth", authLimiter);
 
 app.use((req, res, next) => {
   next();

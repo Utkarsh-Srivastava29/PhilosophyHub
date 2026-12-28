@@ -6,8 +6,10 @@ import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import { seed } from "../bench/seed.js";
 import User from "../models/User.js";
+import Doubt from "../models/Doubt.js";
 
 process.env.JWT_SECRET = "test-secret";
+process.env.AUTH_RATE_LIMIT = "5";
 let mongo, server, base, philosopher, other;
 const auth = (u) => ({ authorization: `Bearer ${jwt.sign({ id: String(u._id), userType: u.userType }, process.env.JWT_SECRET)}`, "content-type": "application/json" });
 const get = (p, h = {}) => fetch(base + p, { headers: h }).then(async (r) => ({ status: r.status, body: await r.json() }));
@@ -92,4 +94,26 @@ test("only the author can edit a discussion", async () => {
 
 test("bad ids return 400, not 500", async () => {
   assert.equal((await get("/api/discussions/not-an-id")).status, 400);
+});
+
+test("only the author can close a doubt, and inactive really deactivates", async () => {
+  const doubt = await Doubt.findOne({ user: other._id });
+  const stranger = await User.findOne({ _id: { $ne: other._id }, userType: "normal" });
+  assert.equal((await send("PUT", `/api/doubts/${doubt._id}/inactive`, {}, auth(stranger))).status, 403);
+  const closed = await send("PUT", `/api/doubts/${doubt._id}/inactive`, {}, auth(other));
+  assert.equal(closed.status, 200);
+  assert.equal(closed.body.doubt.isActive, false);
+});
+
+test("security headers are set and the token algorithm is pinned", async () => {
+  const res = await fetch(base + "/api/content?limit=1");
+  assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+  const none = jwt.sign({ id: String(other._id) }, null, { algorithm: "none" });
+  assert.equal((await get("/api/content/me", { authorization: `Bearer ${none}` })).status, 401);
+});
+
+test("login is rate limited", async () => {
+  let last;
+  for (let i = 0; i < 6; i++) last = await send("POST", "/api/auth/login", { email: "x@y.z", password: "p" }, { "content-type": "application/json" });
+  assert.equal(last.status, 429);
 });

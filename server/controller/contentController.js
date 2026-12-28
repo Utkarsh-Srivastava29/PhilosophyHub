@@ -63,7 +63,7 @@ const createContent = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Error creating content",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
@@ -103,7 +103,7 @@ const getAllContent = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Error fetching content",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
@@ -134,7 +134,7 @@ const getContentById = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Error fetching content",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
@@ -177,7 +177,7 @@ const getMyContent = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Error fetching your content",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
@@ -233,7 +233,7 @@ const updateContent = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Error updating content",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
@@ -290,7 +290,7 @@ const deleteContent = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Error deleting content",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
@@ -337,7 +337,7 @@ const toggleLike = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Error updating like",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
@@ -383,7 +383,7 @@ const addComment = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Error adding comment",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
