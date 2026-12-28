@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "node --test tests/*.test.js",
+    "bench": "node bench/run.js",
+    "bench:report": "node bench/report.js"
   },
   "type": "module",
   "keywords": [],
@@ -20,5 +23,11 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.14.1",
     "nodemailer": "^7.0.2"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.4.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

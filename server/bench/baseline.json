@@ -1,0 +1,61 @@
+{
+  "iterations": 150,
+  "results": [
+    {
+      "name": "content feed",
+      "path": "/api/content?page=1&limit=10",
+      "mean_ms": 11.9,
+      "p50_ms": 11.84,
+      "p95_ms": 13.79,
+      "kb": 126.5
+    },
+    {
+      "name": "content feed page 50",
+      "path": "/api/content?page=50&limit=10",
+      "mean_ms": 12.66,
+      "p50_ms": 12.19,
+      "p95_ms": 15.03,
+      "kb": 129.2
+    },
+    {
+      "name": "content by category",
+      "path": "/api/content?category=Ethics&limit=10",
+      "mean_ms": 6.38,
+      "p50_ms": 6.25,
+      "p95_ms": 7.75,
+      "kb": 125
+    },
+    {
+      "name": "content search",
+      "path": "/api/content?search=virtue%20truth&limit=10",
+      "mean_ms": 8.42,
+      "p50_ms": 8.19,
+      "p95_ms": 9.94,
+      "kb": 121.5
+    },
+    {
+      "name": "my content (auth)",
+      "path": "/api/content/me?limit=10",
+      "mean_ms": 6.53,
+      "p50_ms": 6.35,
+      "p95_ms": 8.19,
+      "kb": 116.2
+    },
+    {
+      "name": "all doubts",
+      "path": "/api/doubts/all",
+      "mean_ms": 79.91,
+      "p50_ms": 78.03,
+      "p95_ms": 92.69,
+      "kb": 1002.3
+    },
+    {
+      "name": "seminars",
+      "path": "/api/seminars",
+      "mean_ms": 17.66,
+      "p50_ms": 17.55,
+      "p95_ms": 18.95,
+      "kb": 423.9
+    }
+  ]
+}
