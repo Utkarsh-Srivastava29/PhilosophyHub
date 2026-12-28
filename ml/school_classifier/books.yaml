@@ -1,0 +1,33 @@
+# Project Gutenberg books labelled by school of thought.
+# One book per school is held out (split: test) so evaluation is on books the model never saw.
+# IDs and titles were checked against gutenberg.org.
+schools:
+  ancient_greek:
+    - {id: 1497,  title: "The Republic", author: Plato}
+    - {id: 1656,  title: "Apology", author: Plato}
+    - {id: 1600,  title: "Symposium", author: Plato}
+    - {id: 8438,  title: "Nicomachean Ethics", author: Aristotle}
+    - {id: 6762,  title: "Politics", author: Aristotle, split: test}
+  stoicism:
+    - {id: 2680,  title: "Meditations", author: Marcus Aurelius}
+    - {id: 10661, title: "Discourses with the Encheiridion", author: Epictetus}
+    - {id: 56075, title: "Morals of a Happy Life, Benefits, Anger and Clemency", author: Seneca, split: test}
+  rationalism:
+    - {id: 59,    title: "Discourse on the Method", author: Descartes}
+    - {id: 4391,  title: "Selections from the Principles of Philosophy", author: Descartes}
+    - {id: 3800,  title: "Ethics", author: Spinoza, split: test}
+  empiricism:
+    - {id: 10615, title: "An Essay Concerning Human Understanding, Vol. 1", author: Locke}
+    - {id: 4705,  title: "A Treatise of Human Nature", author: Hume}
+    - {id: 9662,  title: "An Enquiry Concerning Human Understanding", author: Hume}
+    - {id: 4723,  title: "A Treatise Concerning the Principles of Human Knowledge", author: Berkeley, split: test}
+  german_idealism:
+    - {id: 4280,  title: "The Critique of Pure Reason", author: Kant}
+    - {id: 5683,  title: "The Critique of Practical Reason", author: Kant}
+    - {id: 5682,  title: "Fundamental Principles of the Metaphysic of Morals", author: Kant}
+    - {id: 55108, title: "The Logic of Hegel", author: Hegel}
+    - {id: 39064, title: "Hegel's Philosophy of Mind", author: Hegel, split: test}
+  social_contract:
+    - {id: 3207,  title: "Leviathan", author: Hobbes}
+    - {id: 7370,  title: "Second Treatise of Government", author: Locke}
+    - {id: 46333, title: "The Social Contract & Discourses", author: Rousseau, split: test}

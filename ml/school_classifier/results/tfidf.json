@@ -1,0 +1,302 @@
+{
+  "model": "tfidf-1,2gram + logistic regression",
+  "fixed_split": {
+    "accuracy": 0.5101,
+    "macro_f1": 0.4737,
+    "per_class": {
+      "ancient_greek": {
+        "precision": 0.42746913580246915,
+        "recall": 0.6925,
+        "f1-score": 0.5286259541984732,
+        "support": 400.0
+      },
+      "empiricism": {
+        "precision": 0.35991820040899797,
+        "recall": 0.967032967032967,
+        "f1-score": 0.5245901639344263,
+        "support": 182.0
+      },
+      "german_idealism": {
+        "precision": 0.6788990825688074,
+        "recall": 0.925,
+        "f1-score": 0.783068783068783,
+        "support": 400.0
+      },
+      "rationalism": {
+        "precision": 0.8225806451612904,
+        "recall": 0.1275,
+        "f1-score": 0.22077922077922077,
+        "support": 400.0
+      },
+      "social_contract": {
+        "precision": 0.39114391143911437,
+        "recall": 0.265,
+        "f1-score": 0.31594634873323396,
+        "support": 400.0
+      },
+      "stoicism": {
+        "precision": 0.7964071856287425,
+        "recall": 0.3325,
+        "f1-score": 0.4691358024691358,
+        "support": 400.0
+      },
+      "accuracy": 0.5100824931255729,
+      "macro avg": {
+        "precision": 0.5794030268349036,
+        "recall": 0.5515888278388278,
+        "f1-score": 0.4736910455305455,
+        "support": 2182.0
+      },
+      "weighted avg": {
+        "precision": 0.6013313917115523,
+        "recall": 0.5100824931255729,
+        "f1-score": 0.46860579905389743,
+        "support": 2182.0
+      }
+    },
+    "confusion": {
+      "labels": [
+        "ancient_greek",
+        "empiricism",
+        "german_idealism",
+        "rationalism",
+        "social_contract",
+        "stoicism"
+      ],
+      "matrix": [
+        [
+          277,
+          27,
+          0,
+          1,
+          86,
+          9
+        ],
+        [
+          0,
+          176,
+          2,
+          3,
+          1,
+          0
+        ],
+        [
+          23,
+          5,
+          370,
+          0,
+          0,
+          2
+        ],
+        [
+          88,
+          136,
+          109,
+          51,
+          6,
+          10
+        ],
+        [
+          149,
+          64,
+          63,
+          5,
+          106,
+          13
+        ],
+        [
+          111,
+          81,
+          1,
+          2,
+          72,
+          133
+        ]
+      ]
+    },
+    "book_level": {
+      "books": 6,
+      "correct": 4,
+      "predicted": {
+        "6762": "ancient_greek",
+        "56075": "stoicism",
+        "3800": "empiricism",
+        "4723": "empiricism",
+        "39064": "german_idealism",
+        "46333": "ancient_greek"
+      }
+    },
+    "train_passages": 4974,
+    "test_passages": 2182,
+    "seconds": 10.0
+  },
+  "leave_one_book_out": {
+    "accuracy": 0.6044,
+    "macro_f1": 0.5383,
+    "books_correct": 17,
+    "books": 23,
+    "per_book": [
+      {
+        "book_id": 59,
+        "author": "Descartes",
+        "label": "rationalism",
+        "passage_accuracy": 0.2857,
+        "book_prediction": "empiricism"
+      },
+      {
+        "book_id": 1497,
+        "author": "Plato",
+        "label": "ancient_greek",
+        "passage_accuracy": 0.795,
+        "book_prediction": "ancient_greek"
+      },
+      {
+        "book_id": 1600,
+        "author": "Plato",
+        "label": "ancient_greek",
+        "passage_accuracy": 0.8734,
+        "book_prediction": "ancient_greek"
+      },
+      {
+        "book_id": 1656,
+        "author": "Plato",
+        "label": "ancient_greek",
+        "passage_accuracy": 0.7792,
+        "book_prediction": "ancient_greek"
+      },
+      {
+        "book_id": 2680,
+        "author": "Marcus Aurelius",
+        "label": "stoicism",
+        "passage_accuracy": 0.6147,
+        "book_prediction": "stoicism"
+      },
+      {
+        "book_id": 3207,
+        "author": "Hobbes",
+        "label": "social_contract",
+        "passage_accuracy": 0.3475,
+        "book_prediction": "social_contract"
+      },
+      {
+        "book_id": 3800,
+        "author": "Spinoza",
+        "label": "rationalism",
+        "passage_accuracy": 0.075,
+        "book_prediction": "empiricism"
+      },
+      {
+        "book_id": 4280,
+        "author": "Kant",
+        "label": "german_idealism",
+        "passage_accuracy": 0.9775,
+        "book_prediction": "german_idealism"
+      },
+      {
+        "book_id": 4391,
+        "author": "Descartes",
+        "label": "rationalism",
+        "passage_accuracy": 0.4737,
+        "book_prediction": "rationalism"
+      },
+      {
+        "book_id": 4705,
+        "author": "Hume",
+        "label": "empiricism",
+        "passage_accuracy": 0.8775,
+        "book_prediction": "empiricism"
+      },
+      {
+        "book_id": 4723,
+        "author": "Berkeley",
+        "label": "empiricism",
+        "passage_accuracy": 0.9231,
+        "book_prediction": "empiricism"
+      },
+      {
+        "book_id": 5682,
+        "author": "Kant",
+        "label": "german_idealism",
+        "passage_accuracy": 0.96,
+        "book_prediction": "german_idealism"
+      },
+      {
+        "book_id": 5683,
+        "author": "Kant",
+        "label": "german_idealism",
+        "passage_accuracy": 0.9578,
+        "book_prediction": "german_idealism"
+      },
+      {
+        "book_id": 6762,
+        "author": "Aristotle",
+        "label": "ancient_greek",
+        "passage_accuracy": 0.3125,
+        "book_prediction": "social_contract"
+      },
+      {
+        "book_id": 7370,
+        "author": "Locke",
+        "label": "social_contract",
+        "passage_accuracy": 0.8525,
+        "book_prediction": "social_contract"
+      },
+      {
+        "book_id": 8438,
+        "author": "Aristotle",
+        "label": "ancient_greek",
+        "passage_accuracy": 0.4725,
+        "book_prediction": "ancient_greek"
+      },
+      {
+        "book_id": 9662,
+        "author": "Hume",
+        "label": "empiricism",
+        "passage_accuracy": 0.8683,
+        "book_prediction": "empiricism"
+      },
+      {
+        "book_id": 10615,
+        "author": "Locke",
+        "label": "empiricism",
+        "passage_accuracy": 0.6775,
+        "book_prediction": "empiricism"
+      },
+      {
+        "book_id": 10661,
+        "author": "Epictetus",
+        "label": "stoicism",
+        "passage_accuracy": 0.1082,
+        "book_prediction": "ancient_greek"
+      },
+      {
+        "book_id": 39064,
+        "author": "Hegel",
+        "label": "german_idealism",
+        "passage_accuracy": 0.875,
+        "book_prediction": "german_idealism"
+      },
+      {
+        "book_id": 46333,
+        "author": "Rousseau",
+        "label": "social_contract",
+        "passage_accuracy": 0.11,
+        "book_prediction": "ancient_greek"
+      },
+      {
+        "book_id": 55108,
+        "author": "Hegel",
+        "label": "german_idealism",
+        "passage_accuracy": 0.96,
+        "book_prediction": "german_idealism"
+      },
+      {
+        "book_id": 56075,
+        "author": "Seneca",
+        "label": "stoicism",
+        "passage_accuracy": 0.2325,
+        "book_prediction": "social_contract"
+      }
+    ]
+  }
+}

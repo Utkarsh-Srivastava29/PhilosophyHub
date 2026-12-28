@@ -1,0 +1,136 @@
+{
+  "model": "xlm-roberta-base",
+  "smoke_test": true,
+  "epochs": 1,
+  "max_len": 128,
+  "lr": 2e-05,
+  "train_passages": 240,
+  "test_passages": 120,
+  "train_seconds": 50.0,
+  "device": "cpu",
+  "accuracy": 0.075,
+  "macro_f1": 0.0234,
+  "per_class": {
+    "ancient_greek": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 17.0
+    },
+    "empiricism": {
+      "precision": 0.07563025210084033,
+      "recall": 1.0,
+      "f1-score": 0.140625,
+      "support": 9.0
+    },
+    "german_idealism": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 22.0
+    },
+    "rationalism": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 26.0
+    },
+    "social_contract": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 21.0
+    },
+    "stoicism": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 25.0
+    },
+    "accuracy": 0.075,
+    "macro avg": {
+      "precision": 0.012605042016806721,
+      "recall": 0.16666666666666666,
+      "f1-score": 0.0234375,
+      "support": 120.0
+    },
+    "weighted avg": {
+      "precision": 0.005672268907563024,
+      "recall": 0.075,
+      "f1-score": 0.010546875,
+      "support": 120.0
+    }
+  },
+  "confusion": {
+    "labels": [
+      "ancient_greek",
+      "empiricism",
+      "german_idealism",
+      "rationalism",
+      "social_contract",
+      "stoicism"
+    ],
+    "matrix": [
+      [
+        0,
+        17,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        21,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        26,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        21,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        25,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "book_level": {
+    "books": 6,
+    "correct": 1,
+    "predicted": {
+      "3800": "empiricism",
+      "56075": "empiricism",
+      "6762": "empiricism",
+      "46333": "empiricism",
+      "4723": "empiricism",
+      "39064": "empiricism"
+    }
+  }
+}
