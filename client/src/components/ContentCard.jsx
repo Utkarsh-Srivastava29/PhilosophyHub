@@ -1,119 +1,66 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { FiHeart, FiMessageCircle, FiArrowUpRight } from "react-icons/fi";
 import { toast } from "../utils/toast";
+import { categoryTone } from "../lib/tone";
+
 
 const ContentCard = ({ content, onLike, onContentClick, currentUser }) => {
   const [isLiking, setIsLiking] = useState(false);
+  const myId = currentUser?._id || currentUser?.id;
+  const isLiked = Boolean(myId) && (content.likes || []).some((id) => String(id?.user || id) === String(myId));
 
-  const handleLike = async () => {
-    if (!currentUser) {
-      toast.warning("Please login to like content");
-      return;
-    }
-
+  const handleLike = async (e) => {
+    e.stopPropagation();
+    if (!currentUser) return toast.warning("Log in to like articles");
     setIsLiking(true);
     try {
       await onLike(content._id);
-    } catch (error) {
-      console.error("Error liking content:", error);
     } finally {
       setIsLiking(false);
     }
   };
 
-  const myId = currentUser?._id || currentUser?.id;
-  const isLiked = Boolean(myId) && (content.likes || []).some((id) => String(id?.user || id) === String(myId));
+  const open = () => onContentClick(content);
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 mb-6 hover:shadow-lg transition-shadow cursor-pointer">
-      <div onClick={() => onContentClick(content)} className="mb-4">
-        <h3 className="text-xl font-bold text-gray-800 mb-2 hover:text-blue-600 transition-colors">
-          {content.title}
-        </h3>
-
-        <div className="flex items-center mb-3 text-sm text-gray-600">
-          <span className="font-medium">{content.author.name}</span>
-          <span className="mx-2">•</span>
-          <span>{content.timeAgo}</span>
-          <span className="mx-2">•</span>
-          <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
-            {content.category}
+    <article
+      onClick={open}
+      onKeyDown={(e) => e.key === "Enter" && open()}
+      tabIndex={0}
+      className="card card-hover group flex cursor-pointer flex-col p-6"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span className={`badge ${categoryTone(content.category)}`}>{content.category}</span>
+        <span className="text-xs text-muted">{content.timeAgo}</span>
+      </div>
+      <h3 className="mt-4 font-serif text-xl font-semibold leading-snug text-ink transition group-hover:text-accent-dark">
+        {content.title}
+      </h3>
+      <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-ink-soft">{content.description}</p>
+      <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-sm">
+        <div className="flex items-center gap-2 text-ink-soft">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-paper-2 text-xs font-semibold text-ink">
+            {content.author?.name?.charAt(0)?.toUpperCase() || "?"}
           </span>
+          <span className="max-w-[8rem] truncate font-medium">{content.author?.name || "Unknown"}</span>
         </div>
-
-        <p className="text-gray-700 mb-4 line-clamp-3">{content.description}</p>
-      </div>
-
-      <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-        <div className="flex items-center space-x-6 text-sm text-gray-600">
+        <div className="flex items-center gap-4 text-muted">
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleLike();
-            }}
+            onClick={handleLike}
             disabled={isLiking}
-            className={`flex items-center space-x-1 hover:text-red-600 transition-colors ${
-              isLiked ? "text-red-600" : ""
-            }`}
+            aria-pressed={isLiked}
+            aria-label={isLiked ? "Unlike" : "Like"}
+            className={`flex items-center gap-1.5 transition hover:text-accent ${isLiked ? "text-accent" : ""}`}
           >
-            <svg
-              className={`w-5 h-5 ${isLiked ? "fill-current" : ""}`}
-              fill={isLiked ? "currentColor" : "none"}
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-              />
-            </svg>
-            <span>{content.likeCount}</span>
+            <FiHeart className={isLiked ? "fill-current" : ""} /> {content.likeCount ?? 0}
           </button>
-
-          <div className="flex items-center space-x-1">
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-              />
-            </svg>
-            <span>{content.commentCount}</span>
-          </div>
-
-          <div className="flex items-center space-x-1">
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
-              />
-            </svg>
-            <span>{content.shares}</span>
-          </div>
+          <span className="flex items-center gap-1.5" aria-label="Comments">
+            <FiMessageCircle /> {content.commentCount ?? 0}
+          </span>
+          <FiArrowUpRight className="text-ink-soft opacity-0 transition group-hover:opacity-100" aria-hidden />
         </div>
-
-        <button
-          onClick={() => onContentClick(content)}
-          className="text-blue-600 hover:text-blue-800 text-sm font-medium transition-colors"
-        >
-          Read More →
-        </button>
       </div>
-    </div>
+    </article>
   );
 };
 

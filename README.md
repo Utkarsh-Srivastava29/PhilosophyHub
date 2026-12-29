@@ -15,12 +15,15 @@ CI runs the API tests, the argument-map tests and the client build on every push
 
 ## REST API
 
-40 endpoints (38 under `/api`, plus `/` and `/api/test`) for auth (email OTP, signup, login, profile),
-articles, doubts and answers, discussions and comments, and seminars.
+46 endpoints (45 under `/api`, plus `/`) for auth (email OTP, signup, login, profile), articles, doubts and
+answers, discussions and comments, seminars, and AI (`/api/ai`: school-of-thought classifier, argument maps,
+Hindi/Hinglish voice through Sarvam AI).
 
 **Security**
 - JWT bearer auth, verified with HS256 only, 7-day expiry. Passwords and OTPs are hashed with bcrypt.
 - OTPs are generated with `crypto.randomInt`, and repeated wrong attempts block the email for a while.
+- Signup requires an email verified by OTP, checked on the server, and a password of 8+ characters.
+- Public responses never include other users' email addresses.
 - Login, signup and OTP are rate-limited: 30 attempts per 15 minutes per IP.
 - Security headers (helmet), and JSON bodies are capped at 100 KB.
 - Only the author can edit or delete their own article, discussion or seminar, or open and close their own doubt.
@@ -41,7 +44,7 @@ Full table and method: [`server/bench/RESULTS.md`](server/bench/RESULTS.md). Rep
 
 ```bash
 cd server && npm install
-npm test        # 11 integration tests against an in-memory MongoDB
+npm test        # 23 integration tests against an in-memory MongoDB
 npm run bench   # latency benchmark
 npm start       # needs server/.env (see .env.example)
 ```

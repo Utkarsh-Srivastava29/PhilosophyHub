@@ -1,112 +1,87 @@
-import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { useEffect, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { FiArrowLeft, FiHeart, FiClock, FiCpu, FiMessageCircle } from "react-icons/fi";
 import { toast } from "../utils/toast";
 import { useAuth } from "../contexts/AuthContext";
+import { api } from "../lib/api";
+import { categoryTone } from "../lib/tone";
+import { EmptyState, Spinner } from "../components/ui/States";
 
-const ContentDetail = () => {
+export default function ContentDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { isLoggedIn, user } = useAuth();
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isLiking, setIsLiking] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [posting, setPosting] = useState(false);
-  const { isLoggedIn } = useAuth();
-
-  const backendUri =
-    import.meta.env.VITE_BACKEND_URI || "http://localhost:5000";
+  const [school, setSchool] = useState(null);
+  const [analysing, setAnalysing] = useState(false);
 
   useEffect(() => {
-    fetchContent();
+    setLoading(true);
+    api(`/api/content/${id}`)
+      .then((d) => setContent(d.content))
+      .catch(() => setContent(null))
+      .finally(() => setLoading(false));
   }, [id]);
 
-  const fetchContent = async () => {
-    try {
-      const response = await axios.get(`${backendUri}/api/content/${id}`);
-      if (response.data.success) {
-        setContent(response.data.content);
-      } else {
-        console.error("Failed to fetch content:", response.data.message);
-        navigate("/content");
-      }
-    } catch (error) {
-      console.error("Error fetching content:", error);
-      navigate("/content");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleComment = async (e) => {
-    e.preventDefault();
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-    setPosting(true);
-    try {
-      const { data } = await axios.post(
-        `${backendUri}/api/content/${id}/comment`,
-        { text: commentText },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      setContent((prev) => ({ ...prev, comments: [...(prev.comments || []), data.comment] }));
-      setCommentText("");
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Could not post the comment");
-    } finally {
-      setPosting(false);
-    }
-  };
+  const me = user?._id || user?.id;
+  const liked =
+    content?.isLiked ?? (Boolean(me) && (content?.likes || []).some((l) => String(l?.user?._id || l?.user || l) === String(me)));
 
   const handleLike = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      toast.warning("Please login to like content");
-      setTimeout(() => navigate("/login"), 1000);
-      return;
+    if (!isLoggedIn) {
+      toast.warning("Log in to like articles");
+      return navigate("/login");
     }
-
     setIsLiking(true);
     try {
-      const response = await axios.post(
-        `${backendUri}/api/content/${id}/like`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.data.success) {
-        setContent((prev) => ({
-          ...prev,
-          likeCount: response.data.likeCount,
-          isLiked: response.data.isLiked,
-        }));
-      }
-    } catch (error) {
-      console.error("Error liking content:", error);
-      if (error.response?.status === 401) {
-        toast.warning("Please login to like content");
-        setTimeout(() => navigate("/login"), 1000);
-      } else {
-        toast.error("Failed to like content");
-      }
+      const d = await api(`/api/content/${id}/like`, { method: "POST" });
+      setContent((prev) => ({ ...prev, likeCount: d.likeCount, isLiked: d.isLiked }));
+    } catch (err) {
+      toast.error(err.message);
     } finally {
       setIsLiking(false);
     }
   };
 
+  const handleComment = async (e) => {
+    e.preventDefault();
+    setPosting(true);
+    try {
+      const d = await api(`/api/content/${id}/comment`, { method: "POST", body: { text: commentText } });
+      setContent((prev) => ({ ...prev, comments: [...(prev.comments || []), d.comment] }));
+      setCommentText("");
+    } catch (err) {
+      toast.error(err.message || "Could not post the comment");
+    } finally {
+      setPosting(false);
+    }
+  };
+
+  const analyse = async () => {
+    setAnalysing(true);
+    try {
+      setSchool(await api("/api/ai/school", { method: "POST", body: { text: content.fullContent.slice(0, 6000) } }));
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setAnalysing(false);
+    }
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading content...</p>
+      <div className="container-page max-w-3xl animate-pulse py-16">
+        <div className="h-5 w-28 rounded-full bg-paper-2" />
+        <div className="mt-6 h-12 w-4/5 rounded bg-paper-2" />
+        <div className="mt-4 h-5 w-full rounded bg-paper-2" />
+        <div className="mt-10 space-y-3">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="h-4 rounded bg-paper-2" />
+          ))}
         </div>
       </div>
     );
@@ -114,192 +89,145 @@ const ContentDetail = () => {
 
   if (!content) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
-            Content Not Found
-          </h2>
-          <p className="text-gray-600 mb-4">
-            The content you're looking for doesn't exist.
-          </p>
-          <button
-            onClick={() => navigate("/content")}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-          >
-            Back to Content
-          </button>
-        </div>
+      <div className="container-page py-20">
+        <EmptyState title="Article not found" action={<Link to="/content" className="btn-primary">Back to articles</Link>}>
+          It may have been removed by its author.
+        </EmptyState>
       </div>
     );
   }
 
+  const likeCount = content.likeCount ?? content.likes?.length ?? 0;
+  const paragraphs = (content.fullContent || "").split(/\n+/).filter((p) => p.trim());
+  const readTime = content.readTime || Math.max(1, Math.round((content.fullContent || "").split(/\s+/).length / 200));
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 py-12">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Back Button */}
-        <button
-          onClick={() => navigate("/content")}
-          className="mb-8 inline-flex items-center space-x-2 px-6 py-3 bg-white text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-full shadow-md border border-gray-200 transition-all duration-300 transform hover:scale-105"
-        >
-          <span className="text-lg">←</span>
-          <span className="font-semibold">Back to Content</span>
-        </button>
-
-        {/* Content Article */}
-        <article className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
-          {/* Header */}
-          <div className="p-10 border-b border-gray-100 bg-gray-50">
-            <div className="flex items-center justify-between mb-6">
-              <span className="bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
-                {content.category}
-              </span>
-              <div className="flex items-center space-x-2 text-sm text-gray-500 bg-white px-3 py-1 rounded-full border border-gray-200">
-                <span>⏱️</span>
-                <span>{content.readTime} min read</span>
-              </div>
-            </div>
-            <h1 className="text-5xl font-bold mb-6 leading-tight text-gray-800">
-              {content.title}
-            </h1>
-            <div className="bg-blue-50 border-l-4 border-blue-400 p-6 rounded-r-xl mb-6">
-              <p className="text-xl text-gray-700 leading-relaxed font-medium italic">
-                {content.description}
+    <article className="pb-10">
+      <header className="border-b border-line bg-gradient-to-b from-paper-2/70 to-paper">
+        <div className="container-page max-w-3xl py-12 sm:py-16">
+          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">
+            <FiArrowLeft /> Back
+          </button>
+          <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-muted">
+            <span className={`badge ${categoryTone(content.category)}`}>{content.category}</span>
+            <span className="inline-flex items-center gap-1.5">
+              <FiClock /> {readTime} min read
+            </span>
+          </div>
+          <h1 className="mt-5 font-serif text-4xl font-semibold leading-tight sm:text-5xl">{content.title}</h1>
+          <p className="mt-5 font-serif text-xl italic leading-relaxed text-ink-soft">{content.description}</p>
+          <div className="mt-8 flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-accent font-semibold text-white">
+              {content.author?.name?.charAt(0)?.toUpperCase() || "A"}
+            </span>
+            <div>
+              <p className="font-semibold">{content.author?.name || "Anonymous"}</p>
+              <p className="text-sm text-muted">
+                {new Date(content.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}
               </p>
             </div>
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">
-                    {content.author?.name?.charAt(0)?.toUpperCase() || "A"}
-                  </span>
-                </div>
-                <div className="ml-4">
-                  <p className="text-base font-semibold text-gray-900">
-                    {content.author?.name || "Anonymous"}
-                  </p>
-                  <p className="text-sm text-gray-500 flex items-center space-x-1">
-                    <span>📅</span>
-                    <span>
-                      {content.timeAgo ||
-                        new Date(content.createdAt).toLocaleDateString()}
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
+        </div>
+      </header>
 
-          {/* Content Body */}
-          <div className="p-10 bg-white">
-            <div className="prose prose-xl max-w-none">
-              {content.fullContent?.split("\n").map(
-                (paragraph, index) =>
-                  paragraph.trim() && (
-                    <p
-                      key={index}
-                      className="mb-8 text-gray-700 leading-loose text-lg first-letter:text-4xl first-letter:font-bold first-letter:text-blue-500 first-letter:float-left first-letter:mr-2 first-letter:mt-1"
-                    >
-                      {paragraph}
-                    </p>
-                  )
-              )}
-            </div>
+      <div className="container-page max-w-3xl">
+        <div className="prose-body py-10 font-serif text-[1.15rem]">
+          {paragraphs.map((p, i) => (
+            <p key={i} className={i === 0 ? "first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-6xl first-letter:font-semibold first-letter:leading-[0.85] first-letter:text-accent" : ""}>
+              {p}
+            </p>
+          ))}
+        </div>
+
+        {content.tags?.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {content.tags.map((t) => (
+              <span key={t} className="chip">#{t}</span>
+            ))}
           </div>
+        )}
 
-          {/* Tags */}
-          {content.tags && content.tags.length > 0 && (
-            <div className="px-10 pb-8">
-              <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
-                Tags
-              </h3>
-              <div className="flex flex-wrap gap-3">
-                {content.tags.map((tag, index) => (
-                  <span
-                    key={index}
-                    className="bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium border border-blue-200 hover:bg-blue-200 transition-colors duration-200"
-                  >
-                    #{tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+        <div className="mt-8 flex flex-wrap items-center gap-3 border-y border-line py-5">
+          <button onClick={handleLike} disabled={isLiking} aria-pressed={liked} className={liked ? "btn-accent" : "btn-ghost"}>
+            <FiHeart className={liked ? "fill-current" : ""} /> {likeCount} {likeCount === 1 ? "like" : "likes"}
+          </button>
+          <a href="#comments" className="btn-ghost">
+            <FiMessageCircle /> {content.comments?.length || 0} comments
+          </a>
+          <button onClick={analyse} disabled={analysing} className="btn-ghost sm:ml-auto">
+            {analysing ? <Spinner /> : <FiCpu />} Which school is this?
+          </button>
+        </div>
 
-          {/* Engagement Section */}
-          <div className="px-10 py-8 border-t border-gray-100 bg-gray-50">
-            <div className="flex items-center justify-center">
-              <button
-                onClick={handleLike}
-                disabled={isLiking}
-                className={`group flex items-center space-x-3 px-8 py-4 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-md ${
-                  content.isLiked
-                    ? "bg-red-500 text-white"
-                    : "bg-white text-gray-600 hover:bg-gray-50 border-2 border-gray-200 hover:border-red-200"
-                } ${
-                  isLiking ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
-                }`}
-              >
-                <span className="text-2xl group-hover:animate-pulse">
-                  {content.isLiked ? "❤️" : "🤍"}
-                </span>
-                <div className="text-center">
-                  <div className="font-bold text-lg">
-                    {content.likeCount || content.likes?.length || 0}
-                  </div>
-                  <div className="text-sm opacity-75">Likes</div>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Comments */}
-          <section className="px-10 py-8 border-t border-gray-100" aria-labelledby="comments-heading">
-            <h2 id="comments-heading" className="text-xl font-bold text-gray-900 mb-4">
-              Comments ({content.comments?.length || 0})
-            </h2>
-            <ul className="space-y-4 mb-6">
-              {(content.comments || []).map((c) => (
-                <li key={c._id} className="bg-gray-50 rounded-xl p-4">
-                  <p className="text-sm font-semibold text-gray-800">{c.user?.name || "Reader"}</p>
-                  <p className="text-gray-700 mt-1 whitespace-pre-line">{c.text}</p>
-                  <p className="text-xs text-gray-400 mt-2">{new Date(c.createdAt).toLocaleString()}</p>
-                </li>
-              ))}
-            </ul>
-            {isLoggedIn ? (
-              <form onSubmit={handleComment} className="space-y-3">
-                <label htmlFor="comment" className="block text-sm font-medium text-gray-700">
-                  Add a comment
-                </label>
-                <textarea
-                  id="comment"
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                  rows={3}
-                  maxLength={2000}
-                  className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        {school && (
+          <div className="card mt-6 animate-rise p-6" aria-live="polite">
+            <p className="eyebrow !text-muted">AI reading · in progress</p>
+            <p className="mt-2 text-lg">
+              This article reads most like <b className="font-serif text-2xl text-accent-dark">{school.label}</b>{" "}
+              <span className="text-sm text-muted">({(school.confidence * 100).toFixed(0)}% confidence)</span>
+            </p>
+            <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-paper-2">
+              {school.probabilities.map((p, i) => (
+                <div
+                  key={p.school}
+                  title={`${p.label} ${(p.probability * 100).toFixed(0)}%`}
+                  className={["bg-accent", "bg-indigo", "bg-sage", "bg-ink/40", "bg-ink/25", "bg-ink/15"][i]}
+                  style={{ width: `${p.probability * 100}%` }}
                 />
-                <button
-                  type="submit"
-                  disabled={posting || !commentText.trim()}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50"
-                >
-                  {posting ? "Posting..." : "Post comment"}
-                </button>
-              </form>
-            ) : (
-              <p className="text-gray-600">
-                <button onClick={() => navigate("/login")} className="text-blue-600 underline">
-                  Log in
-                </button>{" "}
-                to join the discussion.
-              </p>
-            )}
-          </section>
-        </article>
-      </div>
-    </div>
-  );
-};
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-muted">
+              {school.probabilities.slice(0, 3).map((p) => `${p.label} ${(p.probability * 100).toFixed(0)}%`).join(" · ")}.{" "}
+              <Link to="/research" className="underline">How this works</Link>
+            </p>
+          </div>
+        )}
 
-export default ContentDetail;
+        <section id="comments" className="scroll-mt-24 py-10" aria-labelledby="comments-heading">
+          <h2 id="comments-heading" className="text-2xl font-semibold">
+            Discussion <span className="text-muted">({content.comments?.length || 0})</span>
+          </h2>
+          {isLoggedIn ? (
+            <form onSubmit={handleComment} className="card mt-6 p-5">
+              <label htmlFor="comment" className="sr-only">Add a comment</label>
+              <textarea
+                id="comment"
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                rows={3}
+                maxLength={2000}
+                placeholder="Add to the discussion: agree, object, or ask…"
+                className="input !border-0 !p-0 !ring-0"
+              />
+              <div className="mt-3 flex justify-end">
+                <button type="submit" disabled={posting || !commentText.trim()} className="btn-primary btn-sm">
+                  {posting && <Spinner />} Post comment
+                </button>
+              </div>
+            </form>
+          ) : (
+            <p className="mt-4 text-ink-soft">
+              <Link to="/login" className="font-semibold text-accent underline">Log in</Link> to join the discussion.
+            </p>
+          )}
+          <ul className="mt-6 space-y-4">
+            {(content.comments || []).map((c) => (
+              <li key={c._id} className="flex gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper-2 text-sm font-semibold">
+                  {c.user?.name?.charAt(0)?.toUpperCase() || "R"}
+                </span>
+                <div className="flex-1 rounded-2xl border border-line bg-white px-4 py-3">
+                  <p className="text-sm">
+                    <span className="font-semibold">{c.user?.name || "Reader"}</span>{" "}
+                    <span className="text-xs text-muted">· {new Date(c.createdAt).toLocaleDateString()}</span>
+                  </p>
+                  <p className="mt-1 whitespace-pre-line text-[15px] text-ink-soft">{c.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </article>
+  );
+}

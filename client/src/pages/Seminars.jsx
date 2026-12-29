@@ -1,252 +1,184 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FiCalendar, FiClock, FiMapPin, FiUsers, FiCheck, FiRefreshCw } from "react-icons/fi";
+import PageHeader from "../components/ui/PageHeader";
+import { EmptyState, Spinner } from "../components/ui/States";
 import { useAuth } from "../contexts/AuthContext";
+import { api } from "../lib/api";
+import { toast } from "../utils/toast";
 
-const BACKEND_URI = import.meta.env.VITE_BACKEND_URI || "http://localhost:5000";
+const to12h = (t) => {
+  if (!t || /AM|PM/i.test(t)) return t;
+  const [h, m = "00"] = t.split(":");
+  const hour = Number(h);
+  if (Number.isNaN(hour)) return t;
+  return `${hour % 12 || 12}:${m} ${hour >= 12 ? "PM" : "AM"}`;
+};
+
+function Cover({ src, title }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return (
+      <div className="relative grid h-44 place-items-center overflow-hidden bg-gradient-to-br from-ink via-ink-soft to-accent-dark">
+        <span className="font-serif text-7xl text-paper/20">φ</span>
+        <span className="sr-only">{title}</span>
+      </div>
+    );
+  }
+  return <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="h-44 w-full object-cover" />;
+}
+
+function SeminarCard({ s, myId, onRegister, registering, past }) {
+  const date = new Date(s.date);
+  const taken = s.attendees?.length || 0;
+  const full = taken >= s.maxAttendees;
+  const mine = Boolean(myId) && (s.attendees || []).some((a) => String(a?._id || a) === String(myId));
+  const isHost = Boolean(myId) && String(s.host?._id || s.host) === String(myId);
+
+  return (
+    <article className={`card card-hover flex flex-col overflow-hidden ${past ? "opacity-75" : ""}`}>
+      <div className="relative">
+        <Cover src={s.image} title={s.title} />
+        <div className="absolute left-4 top-4 rounded-xl bg-paper px-3 py-2 text-center shadow">
+          <div className="text-[10px] font-semibold uppercase tracking-widest text-accent">
+            {date.toLocaleDateString(undefined, { month: "short" })}
+          </div>
+          <div className="font-serif text-2xl font-semibold leading-none">{date.getDate()}</div>
+        </div>
+        {past && <span className="badge absolute right-4 top-4 bg-ink text-paper">Past</span>}
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <h3 className="font-serif text-xl font-semibold leading-snug">{s.title}</h3>
+        <p className="mt-1 text-sm text-muted">Hosted by {s.hostName || s.host?.name}</p>
+        <p className="mt-3 line-clamp-3 text-sm text-ink-soft">{s.description}</p>
+        <ul className="mt-4 space-y-1.5 text-sm text-ink-soft">
+          <li className="flex items-center gap-2"><FiCalendar className="text-muted" /> {date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</li>
+          {s.timing?.startTime && (
+            <li className="flex items-center gap-2"><FiClock className="text-muted" /> {to12h(s.timing.startTime)} – {to12h(s.timing.endTime)}</li>
+          )}
+          <li className="flex items-center gap-2"><FiMapPin className="text-muted" /> {s.place}</li>
+        </ul>
+        <div className="mt-5">
+          <div className="flex justify-between text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5"><FiUsers /> {taken} / {s.maxAttendees} registered</span>
+            <span>{Math.max(0, s.maxAttendees - taken)} seats left</span>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-2">
+            <div className="h-full rounded-full bg-sage" style={{ width: `${Math.min(100, (taken / s.maxAttendees) * 100)}%` }} />
+          </div>
+        </div>
+        <div className="mt-6 flex-1" />
+        {past ? (
+          <button disabled className="btn-ghost w-full">This seminar has ended</button>
+        ) : isHost ? (
+          <button disabled className="btn-ghost w-full">You are hosting</button>
+        ) : mine ? (
+          <button disabled className="btn w-full bg-sage-soft text-sage"><FiCheck /> You are registered</button>
+        ) : (
+          <button onClick={() => onRegister(s)} disabled={full || registering === s._id} className="btn-accent w-full">
+            {registering === s._id && <Spinner />} {full ? "Fully booked" : "Reserve a seat"}
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
 
 export default function Seminars() {
+  const navigate = useNavigate();
+  const { user, isLoggedIn } = useAuth();
+  const myId = user?._id || user?.id;
   const [seminars, setSeminars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-
-  useEffect(() => {
-    fetchSeminars();
-  }, []);
-
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const myId = user?._id || user?.id;
   const [registering, setRegistering] = useState(null);
-  const [notice, setNotice] = useState("");
 
-  const register = async (seminar) => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-    setRegistering(seminar._id);
-    setNotice("");
+  const load = async () => {
+    setLoading(true);
+    setError("");
     try {
-      const { data } = await axios.post(
-        `${BACKEND_URI}/api/seminars/${seminar._id}/register`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      setSeminars((prev) =>
-        prev.map((s) =>
-          s._id === seminar._id ? { ...s, attendees: [...(s.attendees || []), myId] } : s
-        )
-      );
-      setNotice(data.message || "You are registered.");
-    } catch (error) {
-      setNotice(error.response?.data?.message || "Registration failed. Please try again.");
-    } finally {
-      setRegistering(null);
-    }
-  };
-
-  const fetchSeminars = async () => {
-    try {
-      setLoading(true);
-      setError("");
-      const { data } = await axios.get(`${BACKEND_URI}/api/seminars`);
-      setSeminars(Array.isArray(data) ? data : data?.seminars || []);
-    } catch (error) {
-      console.error("Error fetching seminars:", error);
-      setError(
-        error.response?.data?.message ||
-          "Seminars could not be loaded. Please check your connection and try again."
-      );
+      const d = await api("/api/seminars");
+      setSeminars(d.seminars || []);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  // Helper function to format time with AM/PM
-  const formatTimeWithAMPM = (timeString) => {
-    if (!timeString) return timeString;
+  useEffect(() => {
+    load();
+  }, []);
 
-    // If already has AM/PM, return as is
-    if (timeString.includes("AM") || timeString.includes("PM")) {
-      return timeString;
+  const register = async (s) => {
+    if (!isLoggedIn) {
+      toast.info("Log in to reserve a seat");
+      return navigate("/login");
     }
-
-    // Convert 24-hour format to 12-hour format with AM/PM
+    setRegistering(s._id);
     try {
-      const [hours, minutes] = timeString.split(":");
-      const hour = parseInt(hours);
-      const ampm = hour >= 12 ? "PM" : "AM";
-      const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
-      return `${displayHour}:${minutes} ${ampm}`;
-    } catch {
-      return timeString; // Return original if parsing fails
+      const d = await api(`/api/seminars/${s._id}/register`, { method: "POST" });
+      setSeminars((prev) => prev.map((x) => (x._id === s._id ? { ...x, attendees: [...(x.attendees || []), myId] } : x)));
+      toast.success(d.message || "You are registered");
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setRegistering(null);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading seminars...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-600 mb-4">{error}</p>
-          <button
-            onClick={fetchSeminars}
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const upcoming = seminars.filter((s) => new Date(s.date) >= today).sort((a, b) => new Date(a.date) - new Date(b.date));
+  const past = seminars.filter((s) => new Date(s.date) < today).sort((a, b) => new Date(b.date) - new Date(a.date));
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8 max-w-7xl mx-auto">
-      {/* Header Section */}
-      <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
-          Philosophy Seminars
-        </h1>
-        <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-          Join us for enlightening discussions on philosophical topics that
-          shape our understanding of life, ethics, and existence.
-        </p>
-      </div>
+    <>
+      <PageHeader eyebrow="Seminars" title="Think out loud, together">
+        Live sessions hosted by philosophers on PhilosophyHub. Reserve a seat, then come ready to question.
+        {user?.userType === "philosopher" && " You can host your own from your profile."}
+      </PageHeader>
 
-      {/* Seminars Count */}
-      <div className="mb-8">
-        <p className="text-center text-gray-600">
-          {seminars.length} {seminars.length === 1 ? "seminar" : "seminars"}{" "}
-          available
-        </p>
-      </div>
-
-      {notice && (
-        <p role="status" className="text-center text-gray-800 mb-6">
-          {notice}
-        </p>
-      )}
-
-      {/* Seminars Grid */}
-      {seminars.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-gray-400 text-3xl">📚</span>
-          </div>
-          <h3 className="text-xl font-semibold text-gray-700 mb-2">
-            No seminars available
-          </h3>
-          <p className="text-gray-500">
-            Check back later for upcoming philosophy seminars.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 py-4">
-          {Array.isArray(seminars) &&
-            seminars.map((seminar) => (
-              <div
-                key={seminar._id}
-                className="bg-gray-800 border-2 border-gray-600 rounded-2xl p-6 transform transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl overflow-hidden"
-              >
-                {/* Image Section */}
-                <div className="w-full h-48 mb-6 rounded-xl overflow-hidden border-2 border-gray-500">
-                  <img
-                    src={
-                      seminar.image ||
-                      seminar.imageUrl ||
-                      "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=250&fit=crop"
-                    }
-                    alt={seminar.title}
-                    className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src =
-                        "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=250&fit=crop";
-                    }}
-                  />
-                </div>
-
-                {/* Title Section */}
-                <div className="mb-6 p-4 border-2 border-gray-500 rounded-lg bg-gray-700/20">
-                  <h3 className="text-white text-lg font-semibold leading-relaxed">
-                    {seminar.title}
-                  </h3>
-                </div>
-
-                {/* Details Section */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Host and Place */}
-                  <div className="border-2 border-gray-500 rounded-lg p-4 bg-gray-700/20">
-                    <div className="flex flex-col gap-2">
-                      <strong className="text-white text-base font-semibold">
-                        {seminar.hostName}
-                      </strong>
-                      <span className="text-gray-300 text-sm">
-                        {seminar.place}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Date and Timing */}
-                  <div className="border-2 border-gray-500 rounded-lg p-4 bg-gray-700/20">
-                    <div className="text-center flex flex-col gap-1">
-                      <span className="text-white text-base font-semibold">
-                        {new Date(seminar.date).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
-                      </span>
-                      <span className="text-gray-300 text-sm font-medium">
-                        {new Date(seminar.date).toLocaleDateString("en-US", {
-                          weekday: "long",
-                        })}
-                      </span>
-                      <span className="text-gray-400 text-sm">
-                        {formatTimeWithAMPM(seminar.timing?.startTime)} -{" "}
-                        {formatTimeWithAMPM(seminar.timing?.endTime)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Registration */}
-                {(() => {
-                  const attendees = seminar.attendees || [];
-                  const going = attendees.some((a) => String(a?._id || a) === String(myId));
-                  const full = attendees.length >= (seminar.maxAttendees || 50);
-                  return (
-                    <div className="mt-6 flex items-center justify-between">
-                      <span className="text-gray-300 text-sm">
-                        {attendees.length} / {seminar.maxAttendees || 50} registered
-                      </span>
-                      <button
-                        onClick={() => register(seminar)}
-                        disabled={going || full || registering === seminar._id}
-                        className="px-4 py-2 rounded-lg bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        {going ? "Registered" : full ? "Full" : registering === seminar._id ? "Registering..." : "Register"}
-                      </button>
-                    </div>
-                  );
-                })()}
-              </div>
+      <section className="container-page py-10">
+        {loading ? (
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="card h-[28rem] animate-pulse" />
             ))}
-        </div>
-      )}
-    </div>
+          </div>
+        ) : error ? (
+          <EmptyState icon={FiRefreshCw} title="Seminars could not be loaded" action={<button onClick={load} className="btn-primary">Try again</button>}>
+            {error}
+          </EmptyState>
+        ) : (
+          <>
+            <h2 className="text-2xl font-semibold">Upcoming</h2>
+            {upcoming.length ? (
+              <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {upcoming.map((s) => (
+                  <SeminarCard key={s._id} s={s} myId={myId} onRegister={register} registering={registering} />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-6">
+                <EmptyState icon={FiCalendar} title="No upcoming seminars">
+                  New sessions are announced here. Philosophers can host one from their profile.
+                </EmptyState>
+              </div>
+            )}
+            {past.length > 0 && (
+              <>
+                <h2 className="mt-16 text-2xl font-semibold">Past seminars</h2>
+                <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                  {past.map((s) => (
+                    <SeminarCard key={s._id} s={s} myId={myId} past />
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </section>
+    </>
   );
 }

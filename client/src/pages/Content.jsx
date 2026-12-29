@@ -1,329 +1,229 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  FaHeart,
-  FaComment,
-  FaShare,
-  FaFilter,
-  FaSearch,
-  FaPlus,
-} from "react-icons/fa";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { FiSearch, FiPlus, FiBookOpen, FiRefreshCw } from "react-icons/fi";
 import ContentCard from "../components/ContentCard";
 import CreateContentModal from "../components/CreateContentModal";
-import { Toaster } from "react-hot-toast";
+import PageHeader from "../components/ui/PageHeader";
+import { SkeletonCards, EmptyState, Spinner } from "../components/ui/States";
 import { CATEGORIES } from "../constants/categories";
 import { useAuth } from "../contexts/AuthContext";
+import { api } from "../lib/api";
+import { toast } from "../utils/toast";
 
-const BACKEND_URI = import.meta.env.VITE_BACKEND_URI || "http://localhost:5000";
-
-const trendingTopics = [
-  "Existentialism",
-  "Modern Ethics",
-  "Political Philosophy",
-  "Eastern Philosophy",
-  "Metaphysics",
+const PERIODS = [
+  ["all", "Any time"],
+  ["week", "This week"],
+  ["month", "This month"],
+  ["year", "This year"],
 ];
-const Content = () => {
+const DAYS = { week: 7, month: 30, year: 365 };
+
+export default function Content() {
   const navigate = useNavigate();
-  const [selectedCategories, setSelectedCategories] = useState([]);
-  const [timePeriod, setTimePeriod] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const { user: currentUser } = useAuth();
+  const isPhilosopher = currentUser?.userType === "philosopher";
+
   const [contents, setContents] = useState([]);
-  const [filteredContents, setFilteredContents] = useState([]);
+  const [category, setCategory] = useState("");
+  const [period, setPeriod] = useState("all");
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
 
-  const { user: currentUser } = useAuth();
-  const isPhilosopher = currentUser && currentUser.userType === "philosopher";
+  const fetchContents = async (nextPage = 1) => {
+    setLoadError("");
+    if (nextPage > 1) setLoadingMore(true);
+    try {
+      const data = await api(`/api/content?page=${nextPage}&limit=30`);
+      const items = data.contents || [];
+      setContents((prev) => (nextPage === 1 ? items : [...prev, ...items]));
+      setPage(nextPage);
+      setHasMore(Boolean(data.pagination?.hasNextPage));
+    } catch (err) {
+      setLoadError(err.message || "Could not load articles.");
+    } finally {
+      setLoading(false);
+      setLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     fetchContents();
   }, []);
 
-  const fetchContents = async (nextPage = 1) => {
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const now = Date.now();
+    return contents.filter((c) => {
+      if (category && c.category !== category) return false;
+      if (period !== "all" && now - new Date(c.createdAt) > DAYS[period] * 864e5) return false;
+      if (!q) return true;
+      return [c.title, c.description, c.author?.name, c.category].some((v) => v?.toLowerCase().includes(q));
+    });
+  }, [contents, category, period, query]);
+
+  const handleLike = async (id) => {
     try {
-      setLoadError("");
-      const response = await fetch(`${BACKEND_URI}/api/content?page=${nextPage}&limit=50`);
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.message || `Server error (${response.status})`);
-      }
-      const page = data.contents || [];
-      setContents((prev) => (nextPage === 1 ? page : [...prev, ...page]));
-      setPage(nextPage);
-      setHasMore(Boolean(data.pagination?.hasNextPage));
-    } catch (error) {
-      console.error("Error fetching contents:", error);
-      setLoadError(error.message || "Could not load articles.");
-      if (nextPage === 1) setContents([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Filter contents based on selected filters
-  useEffect(() => {
-    if (!contents || !Array.isArray(contents)) {
-      setFilteredContents([]);
-      return;
-    }
-
-    let filtered = [...contents];
-
-    // Category filter
-    if (selectedCategories.length > 0) {
-      filtered = filtered.filter((content) =>
-        selectedCategories.includes(content.category)
+      const { isLiked, likeCount } = await api(`/api/content/${id}/like`, { method: "POST" });
+      const me = currentUser?._id || currentUser?.id;
+      setContents((prev) =>
+        prev.map((c) =>
+          c._id === id
+            ? {
+                ...c,
+                likeCount,
+                likes: isLiked ? [...(c.likes || []), me] : (c.likes || []).filter((x) => String(x?.user || x) !== String(me)),
+              }
+            : c
+        )
       );
-    }
-
-    // Time period filter
-    if (timePeriod !== "all") {
-      const now = new Date();
-      filtered = filtered.filter((content) => {
-        const contentDate = new Date(content.createdAt);
-        switch (timePeriod) {
-          case "week":
-            return now - contentDate <= 7 * 24 * 60 * 60 * 1000;
-          case "month":
-            return now - contentDate <= 30 * 24 * 60 * 60 * 1000;
-          case "year":
-            return now - contentDate <= 365 * 24 * 60 * 60 * 1000;
-          default:
-            return true;
-        }
-      });
-    }
-
-    // Search filter
-    if (searchQuery) {
-      filtered = filtered.filter(
-        (content) =>
-          content.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          content.description
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase()) ||
-          content.author.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-
-    setFilteredContents(filtered);
-  }, [selectedCategories, timePeriod, searchQuery, contents]);
-
-  const handleLike = async (contentId) => {
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(
-        `${BACKEND_URI}/api/content/${contentId}/like`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.ok) {
-        const { isLiked, likeCount } = await response.json();
-        const me = currentUser?._id || currentUser?.id;
-        setContents((prev) =>
-          prev.map((content) =>
-            content._id === contentId
-              ? {
-                  ...content,
-                  likeCount,
-                  likes: isLiked
-                    ? [...(content.likes || []), me]
-                    : (content.likes || []).filter((id) => String(id) !== String(me)),
-                }
-              : content
-          )
-        );
-      }
-    } catch (error) {
-      console.error("Error liking content:", error);
+    } catch (err) {
+      toast.error(err.message);
     }
   };
 
-  const handleContentClick = (content) => {
-    navigate(`/content/${content._id}`);
-  };
-
-  const handleContentCreated = (newContent) => {
-    setContents((prev) => [newContent, ...prev]);
-  };
-
-  const handleCategoryChange = (category) => {
-    setSelectedCategories((prev) =>
-      prev.includes(category)
-        ? prev.filter((c) => c !== category)
-        : [...prev, category]
-    );
-  };
-
-  const resetFilters = () => {
-    setSelectedCategories([]);
-    setTimePeriod("all");
-    setSearchQuery("");
-  };
+  const filtersOn = category || period !== "all" || query;
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex gap-6">
-          {/* Left Sidebar - Filters */}
-          <div className="w-1/5 bg-white p-4 rounded-lg shadow-md h-fit">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold flex items-center gap-2">
-                <FaFilter /> Filters
-              </h2>
-              <button
-                onClick={resetFilters}
-                className="text-sm text-blue-500 hover:text-blue-700"
-              >
-                Reset
-              </button>
-            </div>
+    <>
+      <PageHeader
+        eyebrow="Read"
+        title="Articles from the community"
+        actions={
+          isPhilosopher ? (
+            <button onClick={() => setCreating(true)} className="btn-primary">
+              <FiPlus /> Write an article
+            </button>
+          ) : !currentUser ? (
+            <Link to="/signup" className="btn-ghost">
+              Join as a philosopher to write
+            </Link>
+          ) : null
+        }
+      >
+        Essays and reflections on ethics, mind, knowledge, politics and more, written by philosophers on PhilosophyHub.
+      </PageHeader>
 
-            {/* Search Bar */}
-            <div className="mb-4">
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full p-2 border rounded pl-8"
-                />
-                <FaSearch className="absolute left-2 top-3 text-gray-400" />
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-semibold mb-2">Categories</h3>
-                {CATEGORIES.map((category) => (
-                  <div key={category} className="flex items-center mb-2">
-                    <input
-                      type="checkbox"
-                      id={category}
-                      checked={selectedCategories.includes(category)}
-                      onChange={() => handleCategoryChange(category)}
-                      className="mr-2"
-                    />
-                    <label htmlFor={category} className="text-sm">
-                      {category}
-                    </label>
-                  </div>
-                ))}
-              </div>
-
-              <div>
-                <h3 className="font-semibold mb-2">Time Period</h3>
-                <select
-                  className="w-full p-2 border rounded"
-                  value={timePeriod}
-                  onChange={(e) => setTimePeriod(e.target.value)}
-                >
-                  <option value="all">All Time</option>
-                  <option value="week">This Week</option>
-                  <option value="month">This Month</option>
-                  <option value="year">This Year</option>
-                </select>
-              </div>
-            </div>
+      <section className="container-page py-10">
+        {/* Toolbar */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="relative md:w-80">
+            <FiSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search titles, authors, topics"
+              aria-label="Search articles"
+              className="input !rounded-full !pl-11"
+            />
           </div>
-
-          {/* Main Content Area */}
-          <div className="w-3/5 space-y-4">
-            {/* Create Content Button for Philosophers */}
-            {isPhilosopher && (
-              <div className="bg-white p-4 rounded-lg shadow-md">
-                <button
-                  onClick={() => setIsCreateModalOpen(true)}
-                  className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  <FaPlus /> Create New Content
-                </button>
-              </div>
-            )}
-
-            {loading ? (
-              <div className="text-center py-8 bg-white rounded-lg">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                <p className="text-gray-500">Loading content...</p>
-              </div>
-            ) : loadError && contents.length === 0 ? (
-              <div className="text-center py-8 bg-white rounded-lg" role="alert">
-                <p className="text-red-600 mb-3">Articles could not be loaded: {loadError}</p>
-                <button
-                  onClick={() => fetchContents(1)}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                >
-                  Try again
-                </button>
-              </div>
-            ) : !filteredContents || filteredContents.length === 0 ? (
-              <div className="text-center py-8 bg-white rounded-lg">
-                <p className="text-gray-500">
-                  No content found matching your criteria
-                </p>
-              </div>
-            ) : (
-              filteredContents.map((content) => (
-                <ContentCard
-                  key={content._id}
-                  content={content}
-                  onLike={handleLike}
-                  onContentClick={handleContentClick}
-                  currentUser={currentUser}
-                />
-              ))
-            )}
-            {!loading && hasMore && (
-              <div className="text-center">
-                <button
-                  onClick={() => fetchContents(page + 1)}
-                  className="px-4 py-2 border border-blue-600 text-blue-700 rounded-lg hover:bg-blue-50"
-                >
-                  Load more articles
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Right Sidebar - Trending */}
-          <div className="w-1/5 bg-white p-4 rounded-lg shadow-md h-fit">
-            <h2 className="text-xl font-bold mb-4">Trending Topics</h2>
-            <div className="space-y-3">
-              {trendingTopics.map((topic, index) => (
-                <div
-                  key={index}
-                  className="p-2 hover:bg-gray-50 rounded cursor-pointer"
-                >
-                  <p className="font-medium">{topic}</p>
-                  <p className="text-sm text-gray-500">
-                    {100 - index * 10} discussions
-                  </p>
-                </div>
+          <div className="flex items-center gap-3">
+            <select value={period} onChange={(e) => setPeriod(e.target.value)} className="input !w-auto !rounded-full" aria-label="Published">
+              {PERIODS.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
               ))}
-            </div>
+            </select>
+            {filtersOn && (
+              <button
+                onClick={() => {
+                  setCategory("");
+                  setPeriod("all");
+                  setQuery("");
+                }}
+                className="text-sm font-medium text-accent hover:text-accent-dark"
+              >
+                Clear
+              </button>
+            )}
           </div>
         </div>
-      </div>
+        <div className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Categories">
+          <button onClick={() => setCategory("")} className={`chip shrink-0 ${!category ? "chip-active" : ""}`} aria-pressed={!category}>
+            All
+          </button>
+          {CATEGORIES.map((c) => (
+            <button
+              key={c}
+              onClick={() => setCategory(c === category ? "" : c)}
+              className={`chip shrink-0 ${category === c ? "chip-active" : ""}`}
+              aria-pressed={category === c}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
 
-      {/* Create Content Modal */}
+        <div className="mt-8">
+          {loading ? (
+            <SkeletonCards />
+          ) : loadError ? (
+            <EmptyState
+              icon={FiRefreshCw}
+              title="Articles could not be loaded"
+              action={
+                <button onClick={() => fetchContents()} className="btn-primary">
+                  Try again
+                </button>
+              }
+            >
+              {loadError}
+            </EmptyState>
+          ) : filtered.length === 0 ? (
+            <EmptyState
+              icon={FiBookOpen}
+              title={contents.length ? "No articles match these filters" : "No articles yet"}
+              action={
+                isPhilosopher ? (
+                  <button onClick={() => setCreating(true)} className="btn-primary">
+                    <FiPlus /> Write the first one
+                  </button>
+                ) : null
+              }
+            >
+              {contents.length
+                ? "Try another category or search term."
+                : "Philosophers can publish the first article. Meanwhile, try the AI tools or ask a question."}
+            </EmptyState>
+          ) : (
+            <>
+              <p className="mb-4 text-sm text-muted">
+                {filtered.length} article{filtered.length === 1 ? "" : "s"}
+              </p>
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {filtered.map((c) => (
+                  <ContentCard
+                    key={c._id}
+                    content={c}
+                    onLike={handleLike}
+                    onContentClick={() => navigate(`/content/${c._id}`)}
+                    currentUser={currentUser}
+                  />
+                ))}
+              </div>
+              {hasMore && (
+                <div className="mt-10 text-center">
+                  <button onClick={() => fetchContents(page + 1)} disabled={loadingMore} className="btn-ghost">
+                    {loadingMore && <Spinner />} Load more
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+
       <CreateContentModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        onContentCreated={handleContentCreated}
+        isOpen={creating}
+        onClose={() => setCreating(false)}
+        onContentCreated={(c) => setContents((prev) => [c, ...prev])}
       />
-      <Toaster position="top-right" />
-    </div>
+    </>
   );
-};
-
-export default Content;
+}

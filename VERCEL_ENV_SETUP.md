@@ -32,6 +32,12 @@ Add these variables:
 
 ---
 
+### Optional: Hindi/Hinglish voice (Sarvam AI)
+
+| Variable Name    | Value                   | Description |
+| ---------------- | ----------------------- | ----------- |
+| `SARVAM_API_KEY` | `<your Sarvam API key>` | Turns on speech input and Hindi speech output on the Argument Map page. Without it, the page reads maps aloud with the browser's English voice. |
+
 ## Frontend (Client) Environment Variables
 
 Go to: **Vercel Dashboard → Your Frontend Project → Settings → Environment Variables**
