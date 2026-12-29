@@ -2,7 +2,7 @@ import express, { json } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import { dbStatus, requireDb } from "./db.js";
+import { connectDB, dbStatus, requireDb } from "./db.js";
 import authRouter from "./routes/authRoutes.js";
 import contentRouter from "./routes/contentRoutes.js";
 import seminarRouter from "./routes/seminarRoutes.js";
@@ -57,7 +57,9 @@ const authLimiter = rateLimit({
 app.use("/api/auth", authLimiter);
 
 // Health check: reports whether the database is reachable (and why not), without secrets.
-app.get("/api/health", (req, res) => {
+app.get("/api/health", async (req, res) => {
+  // Try to connect first, so a cold serverless instance reports the real state, not a stale one.
+  await connectDB().catch(() => {});
   const db = dbStatus();
   res.status(db.state === "connected" ? 200 : 503).json({ success: db.state === "connected", db });
 });
