@@ -34,7 +34,9 @@ export default function Home() {
       .then((d) => {
         const list = d.seminars || [];
         setCounts((c) => ({ ...c, seminars: list.length }));
-        setSeminar(list.find((s) => new Date(s.date) >= new Date(Date.now() - 864e5)) || list[0] || null);
+        const upcoming = list.filter((s) => new Date(s.date) >= new Date(Date.now() - 864e5));
+        upcoming.sort((a, b) => new Date(a.date) - new Date(b.date));
+        setSeminar(upcoming[0] || null);
       })
       .catch(() => {});
   }, []);
@@ -207,7 +209,7 @@ export default function Home() {
               </Link>
             </>
           ) : (
-            <p className="mt-3 text-ink-soft">No seminars are scheduled yet. Philosophers can host one from their profile.</p>
+            <p className="mt-3 text-ink-soft">No upcoming seminars right now. Philosophers can host one from their profile, and past sessions are on the Seminars page.</p>
           )}
         </div>
         <div className="relative overflow-hidden rounded-2xl bg-accent p-8 text-white">
