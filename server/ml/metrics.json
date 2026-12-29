@@ -37,7 +37,6 @@
   "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
   "method": "LoRA (r=16, q/k/v/o)",
   "live_backend": "rules",
-  "rules_node_f1": 0.919,
   "trainable_params": 2162688,
   "total_params": 496195456,
   "trainable_percent": 0.44,

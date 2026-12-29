@@ -4,6 +4,10 @@ import mongoose from "mongoose";
 import { listContent, parsePaging } from "../utils/contentList.js";
 
 // Create new content (Philosophers only)
+// Tags arrive as "a, b" or ["a", "b"].
+const parseTags = (tags) =>
+  (Array.isArray(tags) ? tags : String(tags || "").split(",")).map((t) => String(t).trim()).filter(Boolean).slice(0, 10);
+
 const createContent = async (req, res) => {
   try {
     console.log(
@@ -45,7 +49,7 @@ const createContent = async (req, res) => {
       description,
       fullContent,
       category,
-      tags: tags ? tags.split(",").map((tag) => tag.trim()) : [],
+      tags: parseTags(tags),
       author: authorId,
       readTime,
     });
@@ -218,7 +222,7 @@ const updateContent = async (req, res) => {
     if (description) content.description = description;
     if (fullContent) content.fullContent = fullContent;
     if (category) content.category = category;
-    if (tags) content.tags = tags.split(",").map((tag) => tag.trim());
+    if (tags !== undefined) content.tags = parseTags(tags);
 
     await content.save();
     await content.populate("author", "name email");

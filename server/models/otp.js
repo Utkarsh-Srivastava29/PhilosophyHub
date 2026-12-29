@@ -18,6 +18,11 @@ const otpSchema = new mongoose.Schema({
         type: Date,
         required: true
     },
+    // Set when the code is verified: signup is allowed for this email until then.
+    verifiedUntil: {
+        type: Date,
+        default: null
+    },
     blockedUntil: {
         type: Date,
         default: null

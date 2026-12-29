@@ -47,7 +47,7 @@ export const createResponse = async (req, res) => {
     // Populate the response with user info
     const populatedResponse = await Response.findById(newResponse._id).populate(
       "user",
-      "name email userType"
+      "name userType"
     );
 
     return res.status(201).json({

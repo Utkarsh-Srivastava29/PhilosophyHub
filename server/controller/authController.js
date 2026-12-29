@@ -91,6 +91,12 @@ export const verifyOtp = async (req, res) => {
       email,
     });
     // console.log(otpRecord);
+    if (otpRecord?.blockedUntil && otpRecord.blockedUntil > new Date()) {
+      return res.status(403).json({
+        success: false,
+        message: "Too many wrong codes. Please try again later.",
+      });
+    }
     if (!otpRecord || otpRecord.validUntil < new Date(Date.now() + 2 * 1000)) {
       console.log("OTP expired or not found");
       return res.status(400).json({
@@ -128,7 +134,12 @@ export const verifyOtp = async (req, res) => {
       });
     }
 
-    await Otp.findByIdAndDelete(otpRecord._id);
+    // The code is used up; the email may now sign up within the next 30 minutes.
+    await Otp.findByIdAndUpdate(otpRecord._id, {
+      validUntil: new Date(),
+      attempts: 0,
+      verifiedUntil: new Date(Date.now() + 30 * 60 * 1000),
+    });
     return res.status(200).json({
       success: true,
       message: "OTP verified successfully",
@@ -170,6 +181,18 @@ export const signup = async (req, res) => {
       });
     }
 
+    // The email must have been verified with an OTP first (not only in the browser).
+    const verified = await Otp.findOne({ email, verifiedUntil: { $gt: new Date() } });
+    if (!verified) {
+      return res.status(403).json({
+        message: "Please verify your email with the code we send you before signing up.",
+        success: false,
+      });
+    }
+    if (String(password).length < 8) {
+      return res.status(400).json({ message: "Password must be at least 8 characters", success: false });
+    }
+
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
@@ -192,6 +215,7 @@ export const signup = async (req, res) => {
     }
 
     const updUser = await User.create(userData);
+    await Otp.deleteOne({ _id: verified._id });
     const token = jwt.sign(
       {
         id: updUser._id,
