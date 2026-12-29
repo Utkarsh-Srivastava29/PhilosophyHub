@@ -114,8 +114,8 @@ const getContentById = async (req, res) => {
     const { id } = req.params;
 
     const content = await Content.findById(id)
-      .populate("author", "name email userType")
-      .populate("comments.user", "name email")
+      .populate("author", "name userType")
+      .populate("comments.user", "name")
       .lean();
 
     if (!content) {
@@ -370,7 +370,7 @@ const addComment = async (req, res) => {
     });
 
     await content.save();
-    await content.populate("comments.user", "name email");
+    await content.populate("comments.user", "name");
 
     res.json({
       success: true,

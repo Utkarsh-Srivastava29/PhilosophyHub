@@ -95,7 +95,7 @@ export const getAllSeminars = async (req, res) => {
     }
 
     const seminars = await Seminar.find(query)
-      .populate("host", "name email expertise")
+      .populate("host", "name expertise")
       .sort({ date: 1 })
       .lean();
 
@@ -118,7 +118,7 @@ export const getPhilosopherSeminars = async (req, res) => {
     const { id: userId } = req.user;
 
     const seminars = await Seminar.find({ host: userId })
-      .populate("host", "name email expertise")
+      .populate("host", "name expertise")
       .sort({ date: -1 });
 
     return res.status(200).json({
@@ -140,8 +140,8 @@ export const getSeminarById = async (req, res) => {
     const { id } = req.params;
 
     const seminar = await Seminar.findById(id)
-      .populate("host", "name email expertise")
-      .populate("attendees", "name email");
+      .populate("host", "name expertise")
+      .populate("attendees", "name");
 
     if (!seminar) {
       return res.status(404).json({
@@ -252,7 +252,7 @@ export const updateSeminar = async (req, res) => {
       seminarId,
       updateData,
       { new: true }
-    ).populate("host", "name email expertise");
+    ).populate("host", "name expertise");
 
     return res.status(200).json({
       success: true,

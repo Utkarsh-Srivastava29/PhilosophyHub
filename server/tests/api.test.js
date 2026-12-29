@@ -123,3 +123,14 @@ test("health reports a connected database", async () => {
   assert.equal(status, 200);
   assert.equal(body.db.state, "connected");
 });
+
+test("public seminar and article responses do not expose other users' email addresses", async () => {
+  const seminars = await get("/api/seminars");
+  assert.equal(seminars.status, 200);
+  assert.ok(!JSON.stringify(seminars.body).includes("@"), "seminar list leaks an email");
+  const one = await get(`/api/seminars/${seminars.body.seminars[0]._id}`);
+  assert.ok(!JSON.stringify(one.body).includes("@"), "seminar detail leaks an email");
+  const feed = await get("/api/content?limit=1");
+  const article = await get(`/api/content/${feed.body.contents[0]._id}`);
+  assert.ok(!JSON.stringify(article.body).includes("@"), "article leaks an email");
+});
