@@ -1,0 +1,55 @@
+{
+ "school_classifier": {
+  "status": "in progress",
+  "test": "6 books never seen in training, one per school",
+  "tfidf": {
+   "accuracy": 0.5101,
+   "macro_f1": 0.4737,
+   "books_correct": 4,
+   "books": 6
+  },
+  "tfidf_leave_one_book_out": {
+   "accuracy": 0.6044,
+   "macro_f1": 0.5383,
+   "books_correct": 17,
+   "books": 23
+  },
+  "transformer": {
+   "model": "xlm-roberta-base",
+   "accuracy": 0.4973,
+   "macro_f1": 0.4699,
+   "books_correct": 4,
+   "books": 6,
+   "epochs": 2,
+   "device": "cpu"
+  },
+  "per_class_f1": {
+   "ancient_greek": 0.516,
+   "empiricism": 0.318,
+   "german_idealism": 0.8,
+   "rationalism": 0.343,
+   "social_contract": 0.155,
+   "stoicism": 0.687
+  }
+ },
+ "argument_maps": {
+  "status": "in progress",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "method": "LoRA (r=16, q/k/v/o)",
+  "live_backend": "rules",
+  "rules_node_f1": 0.919,
+  "trainable_params": 2162688,
+  "total_params": 496195456,
+  "trainable_percent": 0.44,
+  "smoke_run": {
+   "steps": 8,
+   "train_examples": 10,
+   "valid_json_rate": 0.0
+  },
+  "seed_examples": 12
+ },
+ "api": {
+  "latency_before_ms": 20.5,
+  "latency_after_ms": 9.9
+ }
+}

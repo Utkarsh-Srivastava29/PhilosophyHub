@@ -10,6 +10,7 @@ import doubtRouter from "./routes/doubtRoutes.js";
 import responseRouter from "./routes/responseRoutes.js";
 import discussionRouter from "./routes/discussionRoutes.js";
 import commentRouter from "./routes/commentRoutes.js";
+import aiRouter from "./routes/aiRoutes.js";
 
 
 const app = express();
@@ -66,7 +67,11 @@ app.get("/api/health", async (req, res) => {
 
 // Every data route waits for the database connection, or fails fast with a clear 503.
 const NO_DB = new Set(["/api/health", "/api/test"]);
-app.use("/api", (req, res, next) => (NO_DB.has(req.originalUrl.split("?")[0]) ? next() : requireDb(req, res, next)));
+const needsDb = (path) => !NO_DB.has(path) && !path.startsWith("/api/ai/");
+app.use("/api", (req, res, next) => (needsDb(req.originalUrl.split("?")[0]) ? requireDb(req, res, next) : next()));
+
+// AI features (school-of-thought classifier, argument maps, Sarvam voice) run without the database.
+app.use("/api/ai", aiRouter);
 
 app.use((req, res, next) => {
   next();
@@ -96,6 +101,7 @@ app.get("/", (req, res) => {
       responses: "/api/responses",
       discussions: "/api/discussions",
       comments: "/api/comments",
+      ai: "/api/ai",
     },
   });
 });
