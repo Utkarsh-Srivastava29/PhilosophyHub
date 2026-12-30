@@ -67,7 +67,6 @@ test("voice routes answer 503 with a clear message when Sarvam is not configured
   assert.match(body.message, /SARVAM_API_KEY/);
   const st = await fetch(base + "/api/ai/status").then((r) => r.json());
   assert.equal(st.voice, false);
-  assert.ok(st.metrics.school_classifier.tfidf.accuracy > 0);
 });
 
 test("long text is chunked for the speech API without losing words", () => {

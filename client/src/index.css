@@ -52,3 +52,23 @@
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .animate-rise { animation: rise 0.5s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .animate-rise { animation: none; } html { scroll-behavior: auto; } }
+
+/* Motion */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease-out, transform .7s cubic-bezier(.2,.7,.2,1); }
+.reveal-in { opacity: 1; transform: none; }
+.spotlight { background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%); }
+@keyframes marquee { to { transform: translateX(calc(-50% - 0.5rem)); } }
+.marquee-track { animation: marquee linear infinite; }
+.marquee { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+@keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+.animate-float { animation: float 7s ease-in-out infinite; }
+@keyframes drift { 0%,100% { transform: translate(0,0) scale(1) } 50% { transform: translate(30px,-20px) scale(1.08) } }
+.animate-drift { animation: drift 16s ease-in-out infinite; }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98) } to { opacity: 1; transform: none } }
+.animate-pop { animation: pop .45s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes pagein { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.page-in { animation: pagein .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .marquee-track, .animate-float, .animate-drift, .animate-pop, .page-in { animation: none; }
+}

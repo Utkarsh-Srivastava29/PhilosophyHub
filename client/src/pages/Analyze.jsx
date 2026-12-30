@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { FiArrowRight, FiCpu } from "react-icons/fi";
+import { FiCpu } from "react-icons/fi";
 import PageHeader from "../components/ui/PageHeader";
 import { Spinner } from "../components/ui/States";
 import { api } from "../lib/api";
@@ -51,9 +50,9 @@ export default function Analyze() {
 
   return (
     <>
-      <PageHeader eyebrow="AI argument analysis · in progress" title="Which school of thought is this?">
-        Paste a philosophical passage. A model trained on 7,156 passages from 23 classic books estimates which of six
-        traditions it reads like, and shows the words that decided it.
+      <PageHeader eyebrow="AI argument analysis" title="Which school of thought is this?">
+        Paste a philosophical passage. Trained on thousands of passages from the classics, PhilosophyHub tells you which
+        of six great traditions it reads like, and which words gave it away.
       </PageHeader>
 
       <section className="container-page grid gap-8 py-12 lg:grid-cols-[1.1fr_1fr]">
@@ -129,8 +128,7 @@ export default function Analyze() {
                 </div>
               )}
               <p className="mt-6 text-xs leading-relaxed text-muted">
-                Model: {result.model}. It recognised {result.wordsRecognised} known terms. It reads vocabulary, not
-                reasoning, so treat this as a hint, not a verdict.
+                Based on the words a passage uses, so treat it as a starting point for your own reading.
               </p>
             </div>
           ) : (
@@ -149,17 +147,6 @@ export default function Analyze() {
         </div>
       </section>
 
-      <section className="container-page">
-        <div className="card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
-          <p className="text-sm text-ink-soft">
-            <span className="font-semibold text-ink">Research in progress.</span> We are fine-tuning a multilingual
-            transformer (XLM-RoBERTa) and testing it on books it has never seen, against this TF-IDF baseline.
-          </p>
-          <Link to="/research" className="btn-ghost btn-sm shrink-0">
-            See the results <FiArrowRight />
-          </Link>
-        </div>
-      </section>
     </>
   );
 }

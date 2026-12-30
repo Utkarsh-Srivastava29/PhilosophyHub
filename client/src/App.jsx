@@ -14,7 +14,6 @@ import Profile from "./pages/profile";
 import PhilosopherProfile from "./pages/PhilosopherProfile";
 import ArgumentMap from "./pages/ArgumentMap";
 import Analyze from "./pages/Analyze";
-import Research from "./pages/Research";
 import NotFound from "./pages/NotFound";
 
 function ScrollToTop() {
@@ -26,6 +25,7 @@ function ScrollToTop() {
 }
 
 function App() {
+  const { pathname } = useLocation();
   return (
     <AuthProvider>
       <ScrollToTop />
@@ -34,7 +34,7 @@ function App() {
       </a>
       <div className="flex min-h-screen flex-col">
         <Navbar />
-        <main id="main" className="flex-1">
+        <main id="main" key={pathname} className="page-in flex-1">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/content" element={<Content />} />
@@ -43,7 +43,6 @@ function App() {
             <Route path="/seminars" element={<Seminars />} />
             <Route path="/analyze" element={<Analyze />} />
             <Route path="/argument-map" element={<ArgumentMap />} />
-            <Route path="/research" element={<Research />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/profile" element={<Profile />} />

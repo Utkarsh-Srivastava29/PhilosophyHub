@@ -1,10 +1,9 @@
 import { Link } from "react-router-dom";
-import { FiGithub } from "react-icons/fi";
 import { Logo } from "./Navbar";
 
 const COLS = [
   { title: "Community", links: [["/content", "Read articles"], ["/doubts", "Ask a question"], ["/seminars", "Seminars"]] },
-  { title: "AI tools", links: [["/analyze", "School of thought"], ["/argument-map", "Argument map"], ["/research", "Research & results"]] },
+  { title: "AI tools", links: [["/analyze", "School of thought"], ["/argument-map", "Argument map"]] },
   { title: "Account", links: [["/login", "Log in"], ["/signup", "Create an account"]] },
 ];
 
@@ -17,14 +16,6 @@ export default function Footer() {
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-paper/60">
             A place to read, question and argue well, with tools that help you see how an argument is built.
           </p>
-          <a
-            href="https://github.com/Utkarsh-Srivastava29/PhilosophyHub"
-            target="_blank"
-            rel="noreferrer"
-            className="mt-5 inline-flex items-center gap-2 text-sm text-paper/70 hover:text-paper"
-          >
-            <FiGithub /> Source on GitHub
-          </a>
         </div>
         {COLS.map((c) => (
           <div key={c.title}>

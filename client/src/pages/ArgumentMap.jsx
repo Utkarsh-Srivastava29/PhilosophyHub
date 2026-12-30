@@ -223,9 +223,9 @@ export default function ArgumentMap() {
 
   return (
     <>
-      <PageHeader eyebrow="AI argument analysis · in progress" title="Map an argument">
+      <PageHeader eyebrow="AI argument analysis" title="Map an argument">
         Write or speak an argument. It is split into its main thesis, the claims that support it, the objections against
-        it and the replies to them. Hindi and Hinglish voice makes it usable without a screen.
+        it and the replies to them, and you can listen to it read aloud.
       </PageHeader>
 
       <section className="container-page grid gap-8 py-12 lg:grid-cols-[1fr_1.1fr]">
@@ -255,66 +255,44 @@ export default function ArgumentMap() {
           </form>
 
           <div className="card p-6 sm:p-8">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl font-semibold">Voice access</h2>
-              <span
-                className={`badge ${voiceReady ? "bg-sage-soft text-sage" : "bg-paper-2 text-muted"}`}
-                title={voiceReady ? "Sarvam AI voice is on" : "Using the browser's voice"}
-              >
-                {voiceReady === null ? "Checking…" : voiceReady ? "Sarvam AI · Hindi" : "Browser voice"}
-              </span>
-            </div>
+            <h2 className="text-xl font-semibold">Listen to your map</h2>
             <p className="mt-2 text-sm text-ink-soft">
-              Speak in Hindi, Hinglish or English and hear the map read back. Designed for visually impaired users, and
-              fully usable with a keyboard and screen reader.
+              {voiceReady
+                ? "Speak in Hindi, Hinglish or English and hear the map read back. Designed for visually impaired users, and fully usable with a keyboard and screen reader."
+                : "Hear the map read aloud, step by step. Designed for visually impaired users, and fully usable with a keyboard and screen reader."}
             </p>
-            <fieldset className="mt-5">
-              <legend className="label">Listen in</legend>
-              <div className="flex gap-2">
-                {[
-                  ["hi-IN", "हिन्दी Hindi"],
-                  ["en-IN", "English"],
-                ].map(([v, l]) => (
-                  <label key={v} className={`chip cursor-pointer ${language === v ? "chip-active" : ""}`}>
-                    <input
-                      type="radio"
-                      name="language"
-                      value={v}
-                      checked={language === v}
-                      onChange={() => setLanguage(v)}
-                      className="sr-only"
-                    />
-                    {l}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            {voiceReady && (
+              <fieldset className="mt-5">
+                <legend className="label">Listen in</legend>
+                <div className="flex gap-2">
+                  {[
+                    ["hi-IN", "हिन्दी Hindi"],
+                    ["en-IN", "English"],
+                  ].map(([v, l]) => (
+                    <label key={v} className={`chip cursor-pointer ${language === v ? "chip-active" : ""}`}>
+                      <input type="radio" name="language" value={v} checked={language === v} onChange={() => setLanguage(v)} className="sr-only" />
+                      {l}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             <div className="mt-5 flex flex-wrap gap-3">
-              {recording ? (
-                <button onClick={stopRecording} className="btn-accent">
-                  <FiSquare /> Stop recording
-                </button>
-              ) : (
-                <button
-                  onClick={startRecording}
-                  disabled={busy || !voiceReady}
-                  className="btn-ghost"
-                  title={voiceReady ? "" : "Speaking an argument needs the Sarvam AI key on the server"}
-                >
-                  <FiMic /> Speak an argument
-                </button>
-              )}
+              {voiceReady &&
+                (recording ? (
+                  <button onClick={stopRecording} className="btn-accent">
+                    <FiSquare /> Stop recording
+                  </button>
+                ) : (
+                  <button onClick={startRecording} disabled={busy} className="btn-ghost">
+                    <FiMic /> Speak an argument
+                  </button>
+                ))}
               <button onClick={speakMap} disabled={busy || !result} className="btn-ghost">
                 <FiVolume2 /> Read the map aloud
               </button>
             </div>
-            {voiceReady === false && (
-              <p className="mt-4 text-xs text-muted">
-                Hindi speech is being set up on the server. Until then, “Read the map aloud” uses your browser’s English
-                voice.
-              </p>
-            )}
-            <audio ref={player} controls className="mt-5 w-full" aria-label="Spoken argument map" />
+            {voiceReady && <audio ref={player} controls className="mt-5 w-full" aria-label="Spoken argument map" />}
           </div>
 
           <p role="status" aria-live="polite" className="min-h-[1.25rem] text-sm text-ink-soft">

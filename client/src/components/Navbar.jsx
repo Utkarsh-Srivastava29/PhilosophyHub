@@ -9,7 +9,6 @@ const LINKS = [
   { to: "/seminars", label: "Seminars" },
   { to: "/analyze", label: "Analyze" },
   { to: "/argument-map", label: "Argument Map" },
-  { to: "/research", label: "Research" },
 ];
 
 export function Logo({ light = false }) {

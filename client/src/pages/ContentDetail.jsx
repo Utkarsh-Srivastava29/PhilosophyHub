@@ -161,7 +161,7 @@ export default function ContentDetail() {
 
         {school && (
           <div className="card mt-6 animate-rise p-6" aria-live="polite">
-            <p className="eyebrow !text-muted">AI reading · in progress</p>
+            <p className="eyebrow !text-muted">AI reading</p>
             <p className="mt-2 text-lg">
               This article reads most like <b className="font-serif text-2xl text-accent-dark">{school.label}</b>{" "}
               <span className="text-sm text-muted">({(school.confidence * 100).toFixed(0)}% confidence)</span>
@@ -177,8 +177,7 @@ export default function ContentDetail() {
               ))}
             </div>
             <p className="mt-3 text-xs text-muted">
-              {school.probabilities.slice(0, 3).map((p) => `${p.label} ${(p.probability * 100).toFixed(0)}%`).join(" · ")}.{" "}
-              <Link to="/research" className="underline">How this works</Link>
+              {school.probabilities.slice(0, 3).map((p) => `${p.label} ${(p.probability * 100).toFixed(0)}%`).join(" · ")}. A hint from the words used, not a verdict.
             </p>
           </div>
         )}

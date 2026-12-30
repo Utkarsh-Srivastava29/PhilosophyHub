@@ -1,11 +1,9 @@
-import { readFileSync } from "node:fs";
 import { predictSchool } from "../utils/schoolModel.js";
 import { mapArgument, summarize } from "../utils/argumentMap.js";
 import { SarvamError, speak, speechToEnglish, translate, voiceConfigured } from "../utils/sarvam.js";
 
 const MAX_TEXT = 6000;
 const LANGS = new Set(["hi-IN", "en-IN"]);
-const metrics = JSON.parse(readFileSync(new URL("../ml/metrics.json", import.meta.url), "utf8"));
 
 const textOf = (req) => (typeof req.body?.text === "string" ? req.body.text.trim() : "");
 
@@ -29,9 +27,9 @@ async function spoken(summary, language) {
   return { spokenSummary: text, audio: await speak(text, language) };
 }
 
-/** GET /api/ai/status: what the AI features run on, and the latest evaluation numbers. */
+/** GET /api/ai/status: which AI features this server offers. */
 export const status = (req, res) =>
-  res.json({ success: true, voice: voiceConfigured(), mapper: "rules", classifier: "tfidf-logistic-regression", metrics });
+  res.json({ success: true, voice: voiceConfigured(), classifier: true, mapper: true });
 
 /** POST /api/ai/school { text }: predict the school of thought of a passage. */
 export const school = (req, res) => {

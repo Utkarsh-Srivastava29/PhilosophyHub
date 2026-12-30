@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiCalendar, FiClock, FiMapPin, FiUsers, FiCheck, FiRefreshCw } from "react-icons/fi";
 import PageHeader from "../components/ui/PageHeader";
+import { Reveal } from "../components/Motion";
 import { EmptyState, Spinner } from "../components/ui/States";
 import { useAuth } from "../contexts/AuthContext";
 import { api } from "../lib/api";
@@ -155,8 +156,10 @@ export default function Seminars() {
             <h2 className="text-2xl font-semibold">Upcoming</h2>
             {upcoming.length ? (
               <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {upcoming.map((s) => (
-                  <SeminarCard key={s._id} s={s} myId={myId} onRegister={register} registering={registering} />
+                {upcoming.map((s, k) => (
+                  <Reveal key={s._id} delay={(k % 3) * 90} className="h-full [&>article]:h-full">
+                    <SeminarCard s={s} myId={myId} onRegister={register} registering={registering} />
+                  </Reveal>
                 ))}
               </div>
             ) : (
@@ -170,8 +173,10 @@ export default function Seminars() {
               <>
                 <h2 className="mt-16 text-2xl font-semibold">Past seminars</h2>
                 <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                  {past.map((s) => (
-                    <SeminarCard key={s._id} s={s} myId={myId} past />
+                  {past.map((s, k) => (
+                    <Reveal key={s._id} delay={(k % 3) * 90} className="h-full [&>article]:h-full">
+                      <SeminarCard s={s} myId={myId} past />
+                    </Reveal>
                   ))}
                 </div>
               </>
