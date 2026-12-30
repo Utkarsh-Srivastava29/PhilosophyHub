@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import Solid3D from "../components/Solid3D";
+import { SplitReveal } from "../components/Motion";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { FiArrowLeft, FiHeart, FiClock, FiCpu, FiMessageCircle } from "react-icons/fi";
 import { toast } from "../utils/toast";
@@ -103,8 +105,15 @@ export default function ContentDetail() {
 
   return (
     <article className="pb-10">
-      <header className="border-b border-line bg-gradient-to-b from-paper-2/70 to-paper">
-        <div className="container-page max-w-3xl py-12 sm:py-16">
+      <header className="relative -mt-16 overflow-hidden border-b border-line pt-16">
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="aurora absolute -right-[10%] -top-[60%] h-[34rem] w-[34rem] rounded-full opacity-60" />
+          <div className="grain absolute inset-0" />
+        </div>
+        <div aria-hidden className="animate-float pointer-events-none absolute right-[3%] top-24 hidden h-56 w-56 opacity-70 xl:block">
+          <Solid3D shape="dodecahedron" />
+        </div>
+        <div className="container-page relative max-w-3xl py-12 sm:py-16">
           <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink">
             <FiArrowLeft /> Back
           </button>
@@ -114,8 +123,8 @@ export default function ContentDetail() {
               <FiClock /> {readTime} min read
             </span>
           </div>
-          <h1 className="mt-5 font-serif text-4xl font-semibold leading-tight sm:text-5xl">{content.title}</h1>
-          <p className="mt-5 font-serif text-xl italic leading-relaxed text-ink-soft">{content.description}</p>
+          <h1 className="mt-5 font-serif text-4xl font-semibold leading-tight sm:text-5xl"><SplitReveal text={content.title} step={45} /></h1>
+          <p className="animate-rise mt-5 font-serif text-xl italic leading-relaxed text-ink-soft [animation-delay:300ms]">{content.description}</p>
           <div className="mt-8 flex items-center gap-3">
             <span className="grid h-11 w-11 place-items-center rounded-full bg-accent font-semibold text-white">
               {content.author?.name?.charAt(0)?.toUpperCase() || "A"}
@@ -160,7 +169,7 @@ export default function ContentDetail() {
         </div>
 
         {school && (
-          <div className="card mt-6 animate-rise p-6" aria-live="polite">
+          <div className="card flip-in mt-6 p-6" aria-live="polite">
             <p className="eyebrow !text-muted">AI reading</p>
             <p className="mt-2 text-lg">
               This article reads most like <b className="font-serif text-2xl text-accent-dark">{school.label}</b>{" "}

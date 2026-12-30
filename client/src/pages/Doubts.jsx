@@ -60,7 +60,7 @@ function Question({ q, isLoggedIn, onAnswered, onLiked }) {
   };
 
   return (
-    <li className="card p-6">
+    <li className="card glow-card card-hover p-6">
       <div className="flex gap-4">
         <Avatar name={q.author} expert={q.isExpert} />
         <div className="min-w-0 flex-1">
@@ -187,7 +187,7 @@ export default function Doubts() {
 
   return (
     <>
-      <PageHeader eyebrow="Ask" title="Questions worth thinking about">
+      <PageHeader eyebrow="Ask" title="Questions worth thinking about" solid="tetrahedron">
         Ask anything, from “Who am I?” to the trolley problem. Philosophers’ answers are marked so you know who is
         speaking.
       </PageHeader>
@@ -224,7 +224,7 @@ export default function Doubts() {
                 {questions.length ? "Try another search or filter." : "Ask the first question."}
               </EmptyState>
             ) : (
-              <ul className="space-y-4">
+              <ul className="stagger-3d space-y-4">
                 {shown.map((q) => (
                   <Question
                     key={q.id}

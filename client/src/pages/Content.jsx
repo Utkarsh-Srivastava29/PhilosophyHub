@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { FiSearch, FiPlus, FiBookOpen, FiRefreshCw } from "react-icons/fi";
 import ContentCard from "../components/ContentCard";
-import { Reveal } from "../components/Motion";
+import { Reveal, TiltCard } from "../components/Motion";
 import CreateContentModal from "../components/CreateContentModal";
 import PageHeader from "../components/ui/PageHeader";
 import { SkeletonCards, EmptyState, Spinner } from "../components/ui/States";
@@ -94,6 +94,7 @@ export default function Content() {
       <PageHeader
         eyebrow="Read"
         title="Articles from the community"
+        solid="dodecahedron"
         actions={
           isPhilosopher ? (
             <button onClick={() => setCreating(true)} className="btn-primary">
@@ -199,13 +200,15 @@ export default function Content() {
               </p>
               <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((c, k) => (
-                  <Reveal key={c._id} delay={(k % 3) * 90} className="h-full [&>article]:h-full">
-                    <ContentCard
-                      content={c}
-                      onLike={handleLike}
-                      onContentClick={() => navigate(`/content/${c._id}`)}
-                      currentUser={currentUser}
-                    />
+                  <Reveal key={c._id} delay={(k % 3) * 90} className="h-full">
+                    <TiltCard max={5} className="h-full rounded-2xl [&>article]:h-full">
+                      <ContentCard
+                        content={c}
+                        onLike={handleLike}
+                        onContentClick={() => navigate(`/content/${c._id}`)}
+                        currentUser={currentUser}
+                      />
+                    </TiltCard>
                   </Reveal>
                 ))}
               </div>

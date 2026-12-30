@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Solid3D from "../components/Solid3D";
 import { Link } from "react-router-dom";
 import {
   FiArrowRight, FiBookOpen, FiHelpCircle, FiUsers, FiCpu, FiGitBranch, FiVolume2, FiCommand, FiHeart, FiMessageCircle, FiCalendar, FiMapPin,
@@ -544,7 +545,7 @@ export default function Home() {
         <Reveal delay={120} className="h-full">
           <div className="relative h-full overflow-hidden rounded-2xl bg-ink p-10 text-paper">
             <div aria-hidden className="aurora absolute -right-24 -top-24 h-80 w-80 rounded-full opacity-25" />
-            <div aria-hidden className="animate-float absolute -bottom-10 right-6 font-serif text-[13rem] leading-none text-white/[0.06]">φ</div>
+            <div aria-hidden className="absolute -bottom-16 -right-12 h-80 w-80 opacity-80"><Solid3D morph color="#faf7f2" accent="#e9a27f" speed={0.7} /></div>
             <h3 className="relative max-w-md text-3xl font-semibold text-paper sm:text-4xl">Bring your questions. <span className="text-shine italic">We’ll bring ours.</span></h3>
             <p className="relative mt-4 max-w-md text-paper/70">Join free to write articles, ask questions, reserve seminar seats and map your arguments.</p>
             <div className="relative mt-8 flex flex-wrap gap-3">

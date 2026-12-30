@@ -21,13 +21,14 @@ function MapView({ map }) {
     map.nodes.filter((n) => n.type === "objection" && map.edges.some((e) => e.source === n.id && e.target === id));
   const claims = map.nodes.filter((n) => n.type === "claim");
   const shown = new Set();
+  let order = 0;
 
   const renderNode = (n, depth = 0) => {
     shown.add(n.id);
     const k = KIND[n.type];
     return (
       <li key={n.id} className={depth ? "ml-5 sm:ml-8" : ""}>
-        <div className={`rounded-xl border p-4 ${k.box}`}>
+        <div className={`node-3d rounded-xl border p-4 transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-md ${k.box}`} style={{ animationDelay: `${250 + order++ * 140}ms` }}>
           <span className={`text-[11px] font-semibold uppercase tracking-widest ${k.tag}`}>{k.label}</span>
           <p className="mt-1 text-[15px] leading-relaxed text-ink">{n.text}</p>
         </div>
@@ -50,7 +51,7 @@ function MapView({ map }) {
   const rest = map.nodes.filter((n) => !shown.has(n.id));
 
   return (
-    <section aria-labelledby="map-heading" className="card animate-rise p-6 sm:p-8">
+    <section aria-labelledby="map-heading" className="card flip-in p-6 sm:p-8 [perspective:1200px]">
       <div className="flex items-center justify-between gap-3">
         <h2 id="map-heading" className="text-2xl font-semibold">
           Argument map
@@ -64,7 +65,7 @@ function MapView({ map }) {
             .join(" · ")}
         </span>
       </div>
-      <div className="mt-5 rounded-xl bg-ink p-5 text-paper">
+      <div className="node-3d mt-5 rounded-xl bg-ink p-5 text-paper shadow-[0_18px_40px_-18px_rgba(31,26,23,0.7)]">
         <span className="text-[11px] font-semibold uppercase tracking-widest text-paper/50">Main thesis</span>
         <p className="mt-1 font-serif text-xl leading-snug">{map.thesis}</p>
       </div>
@@ -223,7 +224,7 @@ export default function ArgumentMap() {
 
   return (
     <>
-      <PageHeader eyebrow="AI argument analysis" title="Map an argument">
+      <PageHeader eyebrow="AI argument analysis" title="Map an argument" solid="cube">
         Write or speak an argument. It is split into its main thesis, the claims that support it, the objections against
         it and the replies to them, and you can listen to it read aloud.
       </PageHeader>

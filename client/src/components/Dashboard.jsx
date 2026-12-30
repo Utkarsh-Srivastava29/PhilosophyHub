@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import Solid3D from "./Solid3D";
 import { Link, useNavigate } from "react-router-dom";
 import { FiBookOpen, FiHelpCircle, FiUsers, FiCpu, FiGitBranch, FiPlus, FiEdit2, FiTrash2, FiMail, FiPhone, FiCalendar, FiMapPin } from "react-icons/fi";
 import CreateSeminarModal from "./CreateSeminarModal";
@@ -19,7 +20,7 @@ const QUOTES = [
 
 function Section({ title, action, children }) {
   return (
-    <section className="card p-6 sm:p-8">
+    <section className="card glow-card reveal-3d p-6 sm:p-8">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-2xl font-semibold">{title}</h2>
         {action}
@@ -115,10 +116,17 @@ export default function Dashboard({ philosopher = false }) {
 
   return (
     <>
-      <header className="border-b border-line bg-gradient-to-b from-paper-2/70 to-paper">
-        <div className="container-page flex flex-col gap-8 py-12 md:flex-row md:items-center md:justify-between">
+      <header className="relative -mt-16 overflow-hidden border-b border-line pt-16">
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="aurora absolute -right-[10%] -top-[60%] h-[34rem] w-[34rem] rounded-full opacity-60" />
+          <div className="grain absolute inset-0" />
+        </div>
+        <div aria-hidden className="animate-float pointer-events-none absolute right-[5%] top-1/2 hidden h-56 w-56 -translate-y-1/2 opacity-80 lg:block">
+          <Solid3D shape={philosopher ? "dodecahedron" : "octahedron"} />
+        </div>
+        <div className="container-page relative flex flex-col gap-8 py-12 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-5">
-            <span className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl bg-accent font-serif text-4xl font-semibold text-white">
+            <span className="avatar-3d grid h-20 w-20 shrink-0 place-items-center rounded-3xl bg-accent font-serif text-4xl font-semibold text-white shadow-[0_20px_40px_-15px_rgba(180,83,42,0.7)]">
               {user.name?.charAt(0)?.toUpperCase()}
             </span>
             <div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiCalendar, FiClock, FiMapPin, FiUsers, FiCheck, FiRefreshCw } from "react-icons/fi";
 import PageHeader from "../components/ui/PageHeader";
-import { Reveal } from "../components/Motion";
+import { Reveal, TiltCard } from "../components/Motion";
 import { EmptyState, Spinner } from "../components/ui/States";
 import { useAuth } from "../contexts/AuthContext";
 import { api } from "../lib/api";
@@ -37,7 +37,7 @@ function SeminarCard({ s, myId, onRegister, registering, past }) {
   const isHost = Boolean(myId) && String(s.host?._id || s.host) === String(myId);
 
   return (
-    <article className={`card card-hover flex flex-col overflow-hidden ${past ? "opacity-75" : ""}`}>
+    <article className={`card flex flex-col overflow-hidden ${past ? "opacity-75" : ""}`}>
       <div className="relative">
         <Cover src={s.image} title={s.title} />
         <div className="absolute left-4 top-4 rounded-xl bg-paper px-3 py-2 text-center shadow">
@@ -135,7 +135,7 @@ export default function Seminars() {
 
   return (
     <>
-      <PageHeader eyebrow="Seminars" title="Think out loud, together">
+      <PageHeader eyebrow="Seminars" title="Think out loud, together" solid="octahedron">
         Live sessions hosted by philosophers on PhilosophyHub. Reserve a seat, then come ready to question.
         {user?.userType === "philosopher" && " You can host your own from your profile."}
       </PageHeader>
@@ -157,8 +157,10 @@ export default function Seminars() {
             {upcoming.length ? (
               <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {upcoming.map((s, k) => (
-                  <Reveal key={s._id} delay={(k % 3) * 90} className="h-full [&>article]:h-full">
-                    <SeminarCard s={s} myId={myId} onRegister={register} registering={registering} />
+                  <Reveal key={s._id} delay={(k % 3) * 90} className="h-full">
+                    <TiltCard max={5} className="h-full rounded-2xl [&>article]:h-full">
+                      <SeminarCard s={s} myId={myId} onRegister={register} registering={registering} />
+                    </TiltCard>
                   </Reveal>
                 ))}
               </div>
@@ -174,8 +176,10 @@ export default function Seminars() {
                 <h2 className="mt-16 text-2xl font-semibold">Past seminars</h2>
                 <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                   {past.map((s, k) => (
-                    <Reveal key={s._id} delay={(k % 3) * 90} className="h-full [&>article]:h-full">
-                      <SeminarCard s={s} myId={myId} past />
+                    <Reveal key={s._id} delay={(k % 3) * 90} className="h-full">
+                      <TiltCard max={5} className="h-full rounded-2xl [&>article]:h-full">
+                        <SeminarCard s={s} myId={myId} past />
+                      </TiltCard>
                     </Reveal>
                   ))}
                 </div>

@@ -50,7 +50,7 @@ export default function Analyze() {
 
   return (
     <>
-      <PageHeader eyebrow="AI argument analysis" title="Which school of thought is this?">
+      <PageHeader eyebrow="AI argument analysis" title="Which school of thought is this?" solid="icosahedron">
         Paste a philosophical passage. Trained on thousands of passages from the classics, PhilosophyHub tells you which
         of six great traditions it reads like, and which words gave it away.
       </PageHeader>
@@ -92,7 +92,7 @@ export default function Analyze() {
 
         <div aria-live="polite">
           {result ? (
-            <div className="card animate-rise p-6 sm:p-8">
+            <div className="card flip-in p-6 sm:p-8">
               <p className="eyebrow !text-muted">Closest tradition</p>
               <h2 className="mt-2 text-4xl font-semibold">{result.label}</h2>
               <p className="mt-2 text-sm text-ink-soft">{BLURBS[result.school]}</p>
