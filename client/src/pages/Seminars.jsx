@@ -157,7 +157,7 @@ export default function Seminars() {
             {upcoming.length ? (
               <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {upcoming.map((s, k) => (
-                  <Reveal key={s._id} delay={(k % 3) * 90} className="h-full">
+                  <Reveal key={s._id} delay={(k % 3) * 110} className="h-full" variant="slab">
                     <TiltCard max={5} className="h-full rounded-2xl [&>article]:h-full">
                       <SeminarCard s={s} myId={myId} onRegister={register} registering={registering} />
                     </TiltCard>
@@ -176,7 +176,7 @@ export default function Seminars() {
                 <h2 className="mt-16 text-2xl font-semibold">Past seminars</h2>
                 <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                   {past.map((s, k) => (
-                    <Reveal key={s._id} delay={(k % 3) * 90} className="h-full">
+                    <Reveal key={s._id} delay={(k % 3) * 110} className="h-full" variant="slab">
                       <TiltCard max={5} className="h-full rounded-2xl [&>article]:h-full">
                         <SeminarCard s={s} myId={myId} past />
                       </TiltCard>

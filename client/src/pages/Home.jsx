@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Solid3D from "../components/Solid3D";
+import Constellation3D from "../components/Constellation3D";
 import { Link } from "react-router-dom";
 import {
   FiArrowRight, FiBookOpen, FiHelpCircle, FiUsers, FiCpu, FiGitBranch, FiVolume2, FiCommand, FiHeart, FiMessageCircle, FiCalendar, FiMapPin,
@@ -143,6 +144,30 @@ function StepVisual({ i }) {
   );
 }
 
+/** The five steps on the faces of a pentagonal prism that turns to the active step. */
+function Prism({ active }) {
+  const R = 286; // apothem for 26rem-high faces: 416 / (2 * tan 36deg)
+  return (
+    <div className="relative h-[26rem] [perspective:1400px]">
+      <div
+        className="relative h-full w-full transition-transform duration-[1100ms] ease-[cubic-bezier(.2,.8,.2,1)]"
+        style={{ transformStyle: "preserve-3d", transform: `translateZ(-${R}px) rotateX(${active * 72}deg)` }}
+      >
+        {STEPS.map((st, k) => (
+          <div
+            key={st.n}
+            className={`absolute inset-0 [backface-visibility:hidden] transition-opacity duration-700 ${k === active ? "opacity-100" : "opacity-40"}`}
+            style={{ transform: `rotateX(${-k * 72}deg) translateZ(${R}px)` }}
+          >
+            <StepVisual i={k} />
+          </div>
+        ))}
+      </div>
+      <div aria-hidden className="pointer-events-none absolute -bottom-10 left-1/2 h-10 w-3/4 -translate-x-1/2 rounded-[100%] bg-ink/15 blur-2xl" />
+    </div>
+  );
+}
+
 function HowItWorks() {
   const [active, setActive] = useState(0);
   const refs = useRef([]);
@@ -164,7 +189,7 @@ function HowItWorks() {
       <div className="mt-14 grid gap-12 lg:grid-cols-2">
         <div className="hidden lg:block">
           <div className="sticky top-28">
-            <StepVisual i={active} />
+            <Prism active={active} />
             <div className="mt-6 flex justify-center gap-2">
               {STEPS.map((s, k) => (
                 <span key={s.n} className={`h-1.5 rounded-full transition-all duration-500 ${k === active ? "w-8 bg-accent" : "w-1.5 bg-line"}`} />
@@ -304,7 +329,7 @@ function Bento() {
             { icon: FiGitBranch, title: "Argument maps", text: "Turn a paragraph into its thesis, claims, objections and replies.", to: "/argument-map", cta: "Map an argument", tone: "bg-sage-soft text-sage" },
             { icon: FiVolume2, title: "Listen, don’t just read", text: "Every map can be read aloud, step by step.", to: "/argument-map", cta: "Try listening", tone: "bg-accent-soft text-accent-dark" },
           ].map(({ icon: Icon, title, text, to, cta, tone }, k) => (
-            <Reveal key={title} delay={k * 100}>
+            <Reveal key={title} delay={k * 100} variant="slab">
               <TiltCard className="card h-full rounded-2xl">
                 <Link to={to} className="group flex h-full flex-col p-7">
                   <span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}><Icon /></span>
@@ -315,8 +340,8 @@ function Bento() {
               </TiltCard>
             </Reveal>
           ))}
-          <Reveal delay={200}>
-            <TiltCard className="h-full rounded-2xl bg-ink text-paper">
+          <Reveal delay={200} variant="slab">
+            <TiltCard dark className="h-full rounded-2xl bg-ink text-paper">
               <button onClick={palette.open} className="group flex h-full w-full flex-col p-7 text-left">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10"><FiCommand /></span>
                 <h3 className="mt-5 text-xl font-semibold text-paper">Find anything, fast</h3>
@@ -331,22 +356,12 @@ function Bento() {
   );
 }
 
-/* ---------- Horizontal timeline ---------- */
+/* ---------- 3D ring of the six schools ---------- */
 
-function Timeline() {
-  const section = useRef(null);
-  const track = useRef(null);
-  const p = useScrollProgress(section, { pinned: true });
-  const [shift, setShift] = useState(0);
-  useEffect(() => {
-    const measure = () => setShift(Math.max(0, (track.current?.scrollWidth || 0) - window.innerWidth + 48));
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
-  const cards = SCHOOLS.map((s, k) => (
-    <article key={s.name} className="card group relative flex w-[19rem] shrink-0 snap-start flex-col overflow-hidden p-7 sm:w-[23rem]">
-      <span aria-hidden className="absolute right-6 top-5 font-serif text-6xl font-semibold leading-none text-paper-2 transition-colors duration-500 group-hover:text-accent-soft">{String(k + 1).padStart(2, "0")}</span>
+function SchoolCard({ s, k, className = "" }) {
+  return (
+    <article className={`card relative flex flex-col overflow-hidden p-7 ${className}`}>
+      <span aria-hidden className="absolute right-6 top-5 font-serif text-6xl font-semibold leading-none text-paper-2">{String(k + 1).padStart(2, "0")}</span>
       <p className="relative text-xs font-semibold uppercase tracking-widest text-accent">{s.era}</p>
       <h3 className="relative mt-3 font-serif text-3xl font-semibold">{s.name}</h3>
       <p className="relative mt-1 text-sm text-muted">{s.who}</p>
@@ -356,7 +371,31 @@ function Timeline() {
         Does your writing sound like this? <FiArrowRight />
       </Link>
     </article>
-  ));
+  );
+}
+
+function SchoolsRing() {
+  const section = useRef(null);
+  const p = useScrollProgress(section, { pinned: true });
+  const [drag, setDrag] = useState(0);
+  const dragging = useRef(null);
+  const step = 360 / SCHOOLS.length;
+  const angle = -p * step * (SCHOOLS.length - 1) + drag;
+  const front = ((Math.round(-angle / step) % SCHOOLS.length) + SCHOOLS.length) % SCHOOLS.length;
+  const R = 400;
+
+  const onDown = (e) => {
+    dragging.current = { x: e.clientX, start: drag };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e) => {
+    if (dragging.current) setDrag(dragging.current.start + (e.clientX - dragging.current.x) * 0.35);
+  };
+  const onUp = () => {
+    if (!dragging.current) return;
+    dragging.current = null;
+    setDrag((d) => Math.round(d / step) * step); // snap to the nearest card
+  };
   const header = (
     <div className="container-page">
       <p className="eyebrow">2,500 years of argument</p>
@@ -365,23 +404,64 @@ function Timeline() {
   );
   return (
     <>
-      <section ref={section} className="relative hidden lg:block" style={{ height: `calc(100vh + ${shift}px)` }}>
+      <section ref={section} className="relative hidden lg:block" style={{ height: "320vh" }}>
         <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
           {header}
-          <div className="relative mt-10">
-            <div aria-hidden className="absolute left-0 right-0 top-1/2 h-px bg-line" />
-            <div ref={track} className="relative flex w-max gap-6 pl-[max(2rem,calc((100vw-72rem)/2+2rem))] pr-12 will-change-transform" style={{ transform: `translate3d(${-p * shift}px,0,0)` }}>
-              {cards}
+          <div
+            className="relative mt-4 h-[34rem] cursor-grab touch-pan-y select-none active:cursor-grabbing [perspective:1800px]"
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            role="region"
+            aria-label="Six schools of thought. Scroll or drag to turn the ring."
+          >
+            <div aria-hidden className="absolute bottom-6 left-1/2 h-16 w-[44rem] -translate-x-1/2 rounded-[100%] bg-ink/10 blur-2xl" />
+            <div
+              className={`absolute left-1/2 top-1/2 h-0 w-0 ${dragging.current ? "" : "transition-transform duration-500 ease-out"}`}
+              style={{ transformStyle: "preserve-3d", transform: `translateZ(-${R}px) rotateY(${angle}deg)` }}
+            >
+              {SCHOOLS.map((sc, k) => {
+                const rel = ((((k * step + angle) % 360) + 540) % 360) - 180;
+                const facing = Math.max(0, 1 - Math.abs(rel) / 200);
+                return (
+                  <div
+                    key={sc.name}
+                    className="absolute -left-40 -top-[14rem] w-80"
+                    style={{
+                      transform: `rotateY(${k * step}deg) translateZ(${R}px)`,
+                      opacity: Math.abs(rel) > 95 ? 0 : 0.35 + facing * 0.65,
+                      pointerEvents: k === front ? "auto" : "none",
+                      backfaceVisibility: "hidden",
+                      transition: "opacity .4s ease-out",
+                    }}
+                    aria-hidden={k !== front}
+                  >
+                    <div className={`slab rounded-2xl transition-transform duration-500 ${k === front ? "scale-105" : "scale-95"}`}>
+                      <SchoolCard s={sc} k={k} className="h-[28rem]" />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-          <div className="container-page mt-8">
-            <div className="h-1 w-48 overflow-hidden rounded-full bg-line"><div className="h-full bg-accent" style={{ width: `${p * 100}%` }} /></div>
+          <div className="container-page flex items-center gap-3">
+            {SCHOOLS.map((sc, k) => (
+              <span key={sc.name} className={`h-1.5 rounded-full transition-all duration-500 ${k === front ? "w-8 bg-accent" : "w-1.5 bg-line"}`} />
+            ))}
+            <span className="ml-3 text-xs text-muted">Scroll or drag to turn</span>
           </div>
         </div>
       </section>
       <section className="py-20 lg:hidden">
         {header}
-        <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4">{cards}</div>
+        <div className="mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-6">
+          {SCHOOLS.map((sc, k) => (
+            <div key={sc.name} className="slab w-[19rem] shrink-0 snap-start rounded-2xl">
+              <SchoolCard s={sc} k={k} className="h-full" />
+            </div>
+          ))}
+        </div>
       </section>
     </>
   );
@@ -424,6 +504,9 @@ export default function Home() {
           <div className="aurora absolute -left-[15%] top-[30%] h-[30rem] w-[30rem] rounded-full opacity-60 [animation-delay:-11s]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(31,26,23,0.08)_1px,transparent_0)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]" />
           <div className="grain absolute inset-0" />
+          <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_60%_50%,#000_35%,transparent_75%)]">
+            <Constellation3D />
+          </div>
         </div>
         <Spotlight />
         <div className="container-page relative grid min-h-[calc(100vh-4rem)] items-center gap-14 py-16 lg:grid-cols-[1.15fr_1fr]">
@@ -436,7 +519,7 @@ export default function Home() {
               <SplitReveal text="Read, question" />
               <br />
               <SplitReveal text="and" delay={180} />{" "}
-              <RotatingWord className="whitespace-nowrap italic text-accent" words={["argue well.", "think clearly.", "doubt wisely.", "listen closely."]} />
+              <RotatingWord className="text-3d whitespace-nowrap italic text-accent" words={["argue well.", "think clearly.", "doubt wisely.", "listen closely."]} />
             </h1>
             <p className="lead animate-rise mt-6 max-w-xl [animation-delay:350ms]">
               Essays, open questions and live seminars, with AI tools that reveal which tradition a passage belongs to and how an argument is built.
@@ -492,7 +575,7 @@ export default function Home() {
 
       <HowItWorks />
       <Bento />
-      <Timeline />
+      <SchoolsRing />
 
       {/* Latest articles */}
       {articles.length > 0 && (
@@ -506,7 +589,7 @@ export default function Home() {
           </Reveal>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {articles.map((a, k) => (
-              <Reveal key={a._id} delay={k * 120}>
+              <Reveal key={a._id} delay={k * 120} variant="slab">
                 <TiltCard className="card h-full rounded-2xl">
                   <Link to={`/content/${a._id}`} className="block h-full p-6">
                     <span className={`badge ${categoryTone(a.category)}`}>{a.category}</span>

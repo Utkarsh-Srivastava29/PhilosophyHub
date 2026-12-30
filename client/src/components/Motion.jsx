@@ -29,12 +29,13 @@ function useInView(threshold = 0.15) {
 }
 
 /** Fades and lifts its children into place when they scroll into view. */
-export function Reveal({ children, delay = 0, className = "", as: Tag = "div" }) {
+export function Reveal({ children, delay = 0, className = "", as: Tag = "div", variant = "rise" }) {
   const [ref, seen] = useInView();
+  const base = variant === "slab" ? "tumble" : "reveal";
   return (
     <Tag
       ref={ref}
-      className={`reveal ${seen ? "reveal-in" : ""} ${className}`}
+      className={`${base} ${seen ? `${base}-in` : ""} ${className}`}
       style={{ transitionDelay: seen ? `${delay}ms` : "0ms" }}
     >
       {children}
@@ -267,8 +268,11 @@ export function Magnetic({ children, strength = 0.3, className = "" }) {
   );
 }
 
-/** Tilts in 3D toward the pointer and lights its border where the pointer is. */
-export function TiltCard({ children, className = "", max = 6, glow = true }) {
+/**
+ * A solid 3D slab: tilts toward the pointer, lights its border where the pointer is, and shows its
+ * thickness on the side facing away from the viewer (the extrusion follows the tilt).
+ */
+export function TiltCard({ children, className = "", max = 6, glow = true, slab = true, dark = false }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -279,10 +283,14 @@ export function TiltCard({ children, className = "", max = 6, glow = true }) {
       const py = (e.clientY - r.top) / r.height;
       el.style.setProperty("--gx", `${px * 100}%`);
       el.style.setProperty("--gy", `${py * 100}%`);
-      el.style.transform = `perspective(900px) rotateX(${(0.5 - py) * max}deg) rotateY(${(px - 0.5) * max}deg)`;
+      el.style.setProperty("--ex", (0.5 - px) * 1.6);
+      el.style.setProperty("--ey", (0.5 - py) * 1.6 + 0.35);
+      el.style.transform = `perspective(900px) rotateX(${(0.5 - py) * max}deg) rotateY(${(px - 0.5) * max}deg) translateZ(14px)`;
     };
     const leave = () => {
       el.style.transform = "";
+      el.style.removeProperty("--ex");
+      el.style.removeProperty("--ey");
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
@@ -292,7 +300,10 @@ export function TiltCard({ children, className = "", max = 6, glow = true }) {
     };
   }, [max]);
   return (
-    <div ref={ref} className={`${glow ? "glow-card" : ""} transition-transform duration-300 ease-out will-change-transform ${className}`}>
+    <div
+      ref={ref}
+      className={`${glow ? "glow-card" : ""} ${slab ? (dark ? "slab slab-dark" : "slab") : ""} transition-[transform,box-shadow] duration-300 ease-out will-change-transform ${className}`}
+    >
       {children}
     </div>
   );

@@ -200,7 +200,7 @@ export default function Content() {
               </p>
               <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((c, k) => (
-                  <Reveal key={c._id} delay={(k % 3) * 90} className="h-full">
+                  <Reveal key={c._id} delay={(k % 3) * 110} className="h-full" variant="slab">
                     <TiltCard max={5} className="h-full rounded-2xl [&>article]:h-full">
                       <ContentCard
                         content={c}
