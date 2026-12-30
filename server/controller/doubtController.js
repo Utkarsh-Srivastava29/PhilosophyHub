@@ -162,7 +162,7 @@ export const createDoubt = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Internal Server Error",
-      error: e.message,
+      error: process.env.NODE_ENV === "development" ? e.message : undefined,
     });
   }
 };

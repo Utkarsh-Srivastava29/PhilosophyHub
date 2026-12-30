@@ -7,7 +7,7 @@ const cfg = () => ({
   key: process.env.SARVAM_API_KEY || "",
   base: (process.env.SARVAM_BASE_URL || "https://api.sarvam.ai").replace(/\/$/, ""),
   stt: process.env.SARVAM_STT_MODEL || "saaras:v3",
-  tts: process.env.SARVAM_TTS_MODEL || "bulbul:v2",
+  tts: process.env.SARVAM_TTS_MODEL || "bulbul:v3",
   speaker: process.env.SARVAM_TTS_SPEAKER || "",
   translate: process.env.SARVAM_TRANSLATE_MODEL || "mayura:v1",
 });
@@ -16,14 +16,28 @@ export const voiceConfigured = () => Boolean(cfg().key);
 
 async function post(path, body, isForm = false) {
   const c = cfg();
-  if (!c.key) throw new SarvamError("Voice is not set up on this server yet (SARVAM_API_KEY is missing).");
-  const res = await fetch(c.base + path, {
+  if (!c.key) throw new SarvamError("Voice is not available right now. You can still read the map on screen.");
+  let res;
+  try {
+    res = await fetch(c.base + path, {
     method: "POST",
     headers: isForm ? { "api-subscription-key": c.key } : { "api-subscription-key": c.key, "content-type": "application/json" },
     body: isForm ? body : JSON.stringify(body),
     signal: AbortSignal.timeout(30000),
-  });
-  if (!res.ok) throw new SarvamError(`Sarvam ${path} returned ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    });
+  } catch (err) {
+    console.error(`Sarvam ${path} failed:`, err.message);
+    throw new SarvamError("Voice is not available right now. Please try again in a moment.");
+  }
+  if (!res.ok) {
+    // Keep provider details in the server log; users get a plain message.
+    console.error(`Sarvam ${path} returned ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    throw new SarvamError(
+      path === "/speech-to-text"
+        ? "We couldn't understand that recording. Please try again."
+        : "Voice is not available right now. Please try again in a moment.",
+    );
+  }
   return res.json();
 }
 

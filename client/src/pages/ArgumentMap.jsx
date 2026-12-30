@@ -196,14 +196,14 @@ export default function ArgumentMap() {
             headers: { "content-type": (rec.mimeType || "audio/webm").split(";")[0] },
             body: blob,
           });
-          const body = await res.json();
-          if (!res.ok || !body.success) throw new Error(body.message || "Voice request failed");
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok || !body.success) throw new Error(body.message || "Voice is not available right now. Please try again in a moment.");
           setText(body.transcript);
           setResult(body);
           setStatus("Playing…");
           playClips(body.audio || []);
         } catch (err) {
-          fail(err);
+          fail(err instanceof TypeError ? new Error("Can't reach PhilosophyHub right now. Please check your connection and try again.") : err);
         } finally {
           setBusy(false);
         }

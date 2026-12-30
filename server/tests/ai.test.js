@@ -61,10 +61,11 @@ test("POST /api/ai/map finds the thesis, an objection and its reply", async () =
   assert.match(body.summary, /^Main thesis:/);
 });
 
-test("voice routes answer 503 with a clear message when Sarvam is not configured", async () => {
+test("voice routes answer 503 with a plain message when Sarvam is not configured", async () => {
   const { status, body } = await post("/api/ai/speak", { summary: "Main thesis: x", language: "hi-IN" });
   assert.equal(status, 503);
-  assert.match(body.message, /SARVAM_API_KEY/);
+  assert.match(body.message, /not available/);
+  assert.doesNotMatch(body.message, /SARVAM|Sarvam|api|status/i); // nothing internal reaches readers
   const st = await fetch(base + "/api/ai/status").then((r) => r.json());
   assert.equal(st.voice, false);
 });

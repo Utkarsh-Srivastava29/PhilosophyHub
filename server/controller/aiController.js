@@ -20,7 +20,18 @@ function checkText(text, res) {
 }
 
 const voiceError = (res, err) =>
-  res.status(err instanceof SarvamError ? 503 : 500).json({ success: false, message: err.message });
+  err instanceof SarvamError
+    ? res.status(503).json({ success: false, message: err.message })
+    : res.status(500).json({ success: false, message: "Voice is not available right now. Please try again in a moment." });
+
+// Only the mapper's own "too short" message is meant for readers; anything else stays in the log.
+const mapError = (res, err) => {
+  if (!/too short/.test(err.message)) console.error("argument map failed:", err);
+  res.status(422).json({
+    success: false,
+    message: /too short/.test(err.message) ? err.message : "We couldn't map this text. Try writing it as full sentences.",
+  });
+};
 
 async function spoken(summary, language) {
   const text = language === "en-IN" ? summary : await translate(summary, language);
@@ -53,7 +64,7 @@ export const map = (req, res) => {
     const amap = mapArgument(text);
     res.json({ success: true, map: amap, summary: summarize(amap), backend: "rules" });
   } catch (err) {
-    res.status(422).json({ success: false, message: err.message });
+    mapError(res, err);
   }
 };
 
@@ -85,6 +96,6 @@ export const voiceMap = async (req, res) => {
     res.json({ success: true, transcript, map: amap, summary, backend: "rules", ...(await spoken(summary, language)) });
   } catch (err) {
     if (err instanceof SarvamError) return voiceError(res, err);
-    res.status(422).json({ success: false, message: err.message });
+    mapError(res, err);
   }
 };

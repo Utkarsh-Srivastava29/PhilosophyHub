@@ -53,7 +53,7 @@ export const sendOtp = async (req, res) => {
       if (err) {
         // console.error("Error sending email: ", err);
         return res.status(500).json({
-          message: err.message || "Error sending email",
+          message: "We couldn't send the email. Please try again in a moment.",
           success: false,
         });
       }
@@ -68,7 +68,7 @@ export const sendOtp = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to send OTP",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
@@ -149,7 +149,7 @@ export const verifyOtp = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Verification failed",
-      error: error.message,
+      error: process.env.NODE_ENV === "development" ? error.message : undefined,
     });
   }
 };
