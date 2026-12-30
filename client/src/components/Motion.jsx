@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -203,17 +203,19 @@ export function SplitReveal({ text, className = "", delay = 0, step = 70, as: Ta
   return (
     <Tag ref={ref} className={className} aria-label={text}>
       {words.map((w, i) => (
-        <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-          <span
-            className={`inline-block transition-all duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] ${
-              seen ? "translate-y-0 opacity-100 blur-0" : "translate-y-[0.6em] opacity-0 blur-[6px]"
-            }`}
-            style={{ transitionDelay: `${delay + i * step}ms` }}
-          >
-            {w}
-            {i < words.length - 1 ? "\u00a0" : ""}
+        <Fragment key={i}>
+          <span aria-hidden className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+            <span
+              className={`inline-block transition-all duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] ${
+                seen ? "translate-y-0 opacity-100 blur-0" : "translate-y-[0.6em] opacity-0 blur-[6px]"
+              }`}
+              style={{ transitionDelay: `${delay + i * step}ms` }}
+            >
+              {w}
+            </span>
           </span>
-        </span>
+          {i < words.length - 1 ? " " : ""}
+        </Fragment>
       ))}
     </Tag>
   );
