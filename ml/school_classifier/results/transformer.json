@@ -1,63 +1,63 @@
 {
   "model": "xlm-roberta-base",
   "smoke_test": false,
-  "epochs": 2.0,
-  "max_len": 192,
+  "epochs": 3.0,
+  "max_len": 256,
   "lr": 2e-05,
   "train_passages": 4974,
   "test_passages": 2182,
-  "train_seconds": 2578.9,
+  "train_seconds": 5447.5,
   "device": "cpu",
-  "accuracy": 0.4973,
-  "macro_f1": 0.4699,
+  "accuracy": 0.5513,
+  "macro_f1": 0.5071,
   "per_class": {
     "ancient_greek": {
-      "precision": 0.4179566563467492,
-      "recall": 0.675,
-      "f1-score": 0.5162523900573613,
+      "precision": 0.43670886075949367,
+      "recall": 0.8625,
+      "f1-score": 0.5798319327731093,
       "support": 400.0
     },
     "empiricism": {
-      "precision": 0.221505376344086,
-      "recall": 0.5659340659340659,
-      "f1-score": 0.31839258114374036,
+      "precision": 0.3012987012987013,
+      "recall": 0.6373626373626373,
+      "f1-score": 0.4091710758377425,
       "support": 182.0
     },
     "german_idealism": {
-      "precision": 0.754424778761062,
-      "recall": 0.8525,
-      "f1-score": 0.8004694835680751,
+      "precision": 0.7654584221748401,
+      "recall": 0.8975,
+      "f1-score": 0.8262370540851554,
       "support": 400.0
     },
     "rationalism": {
-      "precision": 0.5230769230769231,
-      "recall": 0.255,
-      "f1-score": 0.34285714285714286,
+      "precision": 0.6923076923076923,
+      "recall": 0.4725,
+      "f1-score": 0.5616641901931649,
       "support": 400.0
     },
     "social_contract": {
-      "precision": 0.2603550295857988,
-      "recall": 0.11,
-      "f1-score": 0.1546572934973638,
+      "precision": 0.4642857142857143,
+      "recall": 0.065,
+      "f1-score": 0.11403508771929824,
       "support": 400.0
     },
     "stoicism": {
-      "precision": 0.8823529411764706,
-      "recall": 0.5625,
-      "f1-score": 0.6870229007633588,
+      "precision": 0.8038277511961722,
+      "recall": 0.42,
+      "f1-score": 0.5517241379310345,
       "support": 400.0
     },
-    "accuracy": 0.49725022914757105,
+    "accuracy": 0.5513290559120073,
     "macro avg": {
-      "precision": 0.5099452842151816,
-      "recall": 0.503489010989011,
-      "f1-score": 0.4699419653145071,
+      "precision": 0.5773145236704357,
+      "recall": 0.5591437728937729,
+      "f1-score": 0.5071105797565841,
       "support": 2182.0
     },
     "weighted avg": {
-      "precision": 0.5387628368805798,
-      "recall": 0.49725022914757105,
-      "f1-score": 0.48508301286227384,
+      "precision": 0.6048908065655035,
+      "recall": 0.5513290559120073,
+      "f1-score": 0.5168955531086957,
       "support": 2182.0
     }
   },
@@ -72,62 +72,62 @@
     ],
     "matrix": [
       [
-        270,
-        23,
-        0,
-        11,
-        94,
-        2
-      ],
-      [
-        3,
-        103,
-        11,
-        64,
-        0,
-        1
-      ],
-      [
-        48,
+        345,
         6,
-        341,
+        0,
+        18,
+        25,
+        6
+      ],
+      [
+        8,
+        116,
+        8,
+        49,
+        1,
+        0
+      ],
+      [
+        33,
         3,
+        359,
+        1,
         0,
-        2
+        4
       ],
       [
-        32,
-        187,
+        35,
+        105,
+        57,
+        189,
+        0,
+        14
+      ],
+      [
+        226,
         71,
-        102,
-        0,
-        8
-      ],
-      [
-        220,
-        78,
-        27,
-        14,
         44,
+        16,
+        26,
         17
       ],
       [
-        73,
-        68,
-        2,
+        143,
+        84,
         1,
-        31,
-        225
+        0,
+        4,
+        168
       ]
     ]
   },
   "book_level": {
     "books": 6,
-    "correct": 4,
+    "correct": 5,
     "predicted": {
       "6762": "ancient_greek",
       "56075": "stoicism",
-      "3800": "empiricism",
+      "3800": "rationalism",
       "4723": "empiricism",
       "39064": "german_idealism",
       "46333": "ancient_greek"

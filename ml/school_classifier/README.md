@@ -4,8 +4,8 @@ Given a passage of philosophy, name the school of thought it comes from. A multi
 (XLM-RoBERTa) is fine-tuned on passages from Project Gutenberg books and tested on **books it never
 saw**, against a TF-IDF baseline.
 
-> Status: in progress. The pipeline is complete and the first CPU run is done. The transformer does
-> not yet beat the TF-IDF baseline on unseen books (results below).
+> Status: in progress. The fine-tuned transformer now beats the TF-IDF baseline on unseen books
+> (55.1% vs 51.0% accuracy, 5 of 6 books vs 4 of 6). Next: a GPU run and more authors per school.
 
 ## Data
 
@@ -31,30 +31,34 @@ each book into ~200-word passages along paragraph breaks, with at most 400 passa
 | Model | Passage accuracy | Macro-F1 | Test books correct (majority vote) |
 |---|---|---|---|
 | TF-IDF (1–2-grams) + logistic regression | 51.0% | 0.474 | 4 / 6 |
-| XLM-RoBERTa base, fine-tuned 2 epochs on CPU | 49.7% | 0.470 | 4 / 6 |
+| XLM-RoBERTa base, 2 epochs, 192 tokens (first run) | 49.7% | 0.470 | 4 / 6 |
+| **XLM-RoBERTa base, 3 epochs, 256 tokens** | **55.1%** | **0.507** | **5 / 6** |
 
 TF-IDF leave-one-book-out (every book held out once): 60.4% passage accuracy, macro-F1 0.538, 17 of 23 books.
 
-Per-class F1 for the transformer:
+Per-class F1 for the best transformer run:
 
 | School | F1 |
 |---|---|
-| German idealism | 0.80 |
-| Stoicism | 0.69 |
-| Ancient Greek | 0.52 |
-| Rationalism | 0.34 |
-| Empiricism | 0.32 |
-| Social contract | 0.16 |
+| German idealism | 0.83 |
+| Ancient Greek | 0.58 |
+| Rationalism | 0.56 |
+| Stoicism | 0.55 |
+| Empiricism | 0.41 |
+| Social contract | 0.11 |
 
 **What the numbers show**
-- **Both models miss the same two books.** Spinoza comes out as *empiricism* and Rousseau as
+- **Longer inputs fixed Spinoza.** With 256-token passages and a third epoch the transformer now
+  places Spinoza's *Ethics* in rationalism (TF-IDF still calls it empiricism), and rationalism F1 rose
+  from 0.34 to 0.56. Rousseau is still read as *ancient Greek* by both models.
+- **Earlier, both models missed the same two books.** Spinoza came out as *empiricism* and Rousseau as
   *ancient Greek*. The only rationalist training data is Descartes (264 passages), so the models learn
   Descartes's voice more than rationalism as a school. Rousseau's style is far from Hobbes and Locke.
 - **Author style leaks into school.** Books by an author who is also in training (Hume, Kant, Plato)
   score 80–98%. A school with a new author scores much lower. Telling unseen authors apart is the real
   test, and it is hard.
-- **The transformer run was small.** It ran 2 epochs on CPU with 192-token inputs and no tuning
-  (43 minutes). The next steps, in order:
+- **The transformer runs are still small.** The best run used 3 epochs on CPU with 256-token inputs
+  and no tuning (91 minutes). The next steps, in order:
   1. a GPU run with longer inputs and more epochs
   2. more authors per school (Leibniz and Malebranche for rationalism; Cicero and the Stoic fragments
      for stoicism)
