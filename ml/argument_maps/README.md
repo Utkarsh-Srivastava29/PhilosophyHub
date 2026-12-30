@@ -5,9 +5,8 @@ objections against it and the replies to those objections. It is served by a Fas
 works by voice in **Hindi, Hinglish or English** through Sarvam AI, so visually impaired users can speak
 an argument and hear its structure read back.
 
-> Status: in progress. The service, the rule-based mapper, the LoRA training pipeline and Sarvam voice
-> are built and tested. The LoRA model has so far only been trained in a short CPU smoke test on the
-> 12-example seed set; a full run needs a larger annotated set and a GPU.
+> Status: in progress. The service, the rule-based mapper, the LoRA training pipeline, a 398-passage
+> training set and Sarvam voice are built and tested. GPU training runs on Kaggle (`../kaggle/`).
 
 ## How it works
 
@@ -66,17 +65,32 @@ To serve a trained adapter, build with `--build-arg WITH_MODEL=1`, mount the ada
 
 ```bash
 pip install -r requirements-ml.txt
-python data/make_seed.py                   # 12 hand-written, schema-validated maps of classic arguments
-python train_lora.py --data data/seed.jsonl --eval-before
+python data/build_dataset.py               # 380 training + 18 dev passages with their correct maps
+python eval_rules.py data/seed.jsonl data/dev.jsonl   # the baseline to beat
+python train_lora.py --eval-before         # GPU recommended; see ../kaggle/ for a free Kaggle GPU
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 
-`train_lora.py` freezes the base model and trains rank-16 LoRA adapters on the attention projections,
-with the loss on the JSON answer only. It logs parameters, loss and two eval metrics to MLflow:
-the share of held-out passages that produce a valid map, and node-type F1 against the reference map.
+**Data.** `data/topics.py` holds 44 philosophical arguments written as bare clauses (thesis, claims,
+sub-claims, objections, replies). `data/build_dataset.py` writes each one out in many ways: thesis first or
+last, about 70 different discourse markers, claims dropped, merged or reordered, objections with or without
+replies. Because each passage is assembled from known parts, its map is correct by construction, and many
+passages use wording the rule-based mapper does not know. Six arguments are held out as the dev set, and the
+12 hand-written maps of famous arguments in `data/seed.jsonl` are the test set; neither is trained on.
 
-**Baseline to beat:** `python eval_rules.py` scores the rule-based mapper at node-type F1 0.92 on the
-seed set. That is optimistic, because the rules were tuned on the same 12 passages.
+**Training.** `train_lora.py` freezes the base model and trains rank-16 LoRA adapters on the attention and
+MLP projections (1.75% of the weights), with the loss on the JSON answer only and a linear learning-rate
+schedule. MLflow logs the parameters, the loss and the dev scores after each epoch.
 
-**Next steps:** annotate a few hundred passages from the school-classifier corpus (by hand or with a
-larger model, then reviewed) to replace the seed set, train on a GPU, and report the held-out scores.
+**Scores** (`argmap/metrics.py`), for the model and the rule-based mapper on the same passages:
+
+| Metric | Meaning |
+|---|---|
+| `valid_json_rate` | share of outputs that parse and pass the schema |
+| `node_type_f1` | right number of claims, objections and replies |
+| `node_match_f1` | nodes with the right type and wording that overlaps a reference node |
+| `edge_f1` | matched nodes linked the same way (supports or attacks the same target) |
+| `thesis_f1` | word overlap with the reference thesis |
+
+Rule-based baseline on the test set: node match F1 0.763, edge F1 0.473, thesis F1 0.449. The result file
+`results/lora.json` records both and says whether the model beats the rules (`beats_rules_on_test`).

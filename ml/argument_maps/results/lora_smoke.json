@@ -1,14 +1,46 @@
 {
   "model": "Qwen/Qwen2.5-0.5B-Instruct",
   "lora_rank": 16,
-  "train_examples": 10,
-  "eval_examples": 2,
-  "steps": 8,
-  "train_seconds": 1039.3,
+  "device": "cpu",
+  "train_examples": 12,
+  "dev_examples": 2,
+  "test_examples": 2,
+  "steps": 6,
+  "train_seconds": 29.3,
   "smoke_test": true,
-  "before": null,
-  "after": {
+  "dev_by_epoch": [
+    {
+      "epoch": 1,
+      "valid_json_rate": 0.0,
+      "node_type_f1": 0.0,
+      "node_match_f1": 0.0,
+      "edge_f1": 0.0,
+      "thesis_f1": 0.0
+    }
+  ],
+  "test": {
     "valid_json_rate": 0.0,
-    "node_type_f1": 0.0
-  }
+    "node_type_f1": 0.0,
+    "node_match_f1": 0.0,
+    "edge_f1": 0.0,
+    "thesis_f1": 0.0
+  },
+  "test_before_training": null,
+  "rules": {
+    "dev": {
+      "valid_json_rate": 1.0,
+      "node_type_f1": 0.55,
+      "node_match_f1": 0.45,
+      "edge_f1": 0.45,
+      "thesis_f1": 0.6333
+    },
+    "test": {
+      "valid_json_rate": 1.0,
+      "node_type_f1": 1.0,
+      "node_match_f1": 0.675,
+      "edge_f1": 0.35,
+      "thesis_f1": 0.2727
+    }
+  },
+  "beats_rules_on_test": false
 }

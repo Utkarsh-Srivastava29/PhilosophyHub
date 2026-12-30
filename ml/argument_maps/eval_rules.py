@@ -1,17 +1,23 @@
-"""Scores the rule-based mapper against the hand-written seed maps (node-type F1), as a baseline for the LoRA model."""
+"""Scores the rule-based mapper on a dataset, as the baseline the LoRA model has to beat.
+
+  python eval_rules.py                       # hand-written test set (data/seed.jsonl)
+  python eval_rules.py data/dev.jsonl
+"""
 import json
-from collections import Counter
+import sys
 from pathlib import Path
 
 from argmap.heuristic import heuristic_map
+from argmap.metrics import average, score
 
 
-def f1(pred, ref):
-    p, r = Counter(n.type for n in pred.nodes), Counter(n["type"] for n in ref["nodes"])
-    tp = sum((p & r).values())
-    return 0.0 if tp == 0 else 2 * tp / (sum(p.values()) + sum(r.values()))
+def evaluate(path: str) -> dict:
+    rows = [json.loads(l) for l in Path(path).open()]
+    return average([score(heuristic_map(x["passage"]), x["map"]) for x in rows]) | {"passages": len(rows)}
 
 
-rows = [json.loads(l) for l in Path("data/seed.jsonl").open()]
-scores = [f1(heuristic_map(x["passage"]), x["map"]) for x in rows]
-print(f"rule-based mapper: node-type F1 {sum(scores) / len(scores):.3f} on {len(rows)} seed passages")
+if __name__ == "__main__":
+    for path in sys.argv[1:] or ["data/seed.jsonl"]:
+        r = evaluate(path)
+        print(f"rule-based mapper on {path} ({r.pop('passages')} passages): "
+              + "  ".join(f"{k} {v:.3f}" for k, v in r.items()))

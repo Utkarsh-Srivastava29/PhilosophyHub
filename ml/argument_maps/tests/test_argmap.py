@@ -107,3 +107,27 @@ def test_voice_without_key_is_503(monkeypatch):
 def test_speak_in_english_skips_translation(client):
     r = client.post("/speak", json={"map": SEED[0]["map"], "language": "en-IN"})
     assert r.status_code == 200 and "/translate" not in client.calls
+
+
+def test_generated_dataset_is_valid_and_splits_do_not_share_arguments():
+    import sys
+    sys.path.insert(0, str(Path(__file__).parents[1] / "data"))
+    from build_dataset import build
+
+    train, dev = build(per_arg=3, dev_args=6, seed=1)
+    assert len(train) > 100 and dev
+    assert not {r["argument"] for r in train} & {r["argument"] for r in dev}
+    for ex in train + dev:
+        amap = ArgumentMap.model_validate(ex["map"])
+        assert any(n.type == "claim" for n in amap.nodes)
+        assert ex["map"]["thesis"][:-1].lower() in ex["passage"].lower()
+
+
+def test_metrics_reward_exact_maps_and_penalise_missing_output():
+    from argmap.metrics import score
+
+    ref = SEED[0]["map"]
+    perfect = score(ArgumentMap.model_validate(ref), ref)
+    assert perfect == {"node_type_f1": 1.0, "node_match_f1": 1.0, "edge_f1": 1.0, "thesis_f1": 1.0}
+    assert score(None, ref)["node_match_f1"] == 0.0
+    assert 0 < score(heuristic_map(PASSAGE), ref)["node_match_f1"] <= 1
