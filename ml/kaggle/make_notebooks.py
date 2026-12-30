@@ -28,8 +28,16 @@ def notebook(cells):
 
 
 SETUP = f"""
-import os, subprocess
-!nvidia-smi --query-gpu=name,memory.total --format=csv
+import os, socket, shutil
+# Kaggle turns off internet and GPUs for accounts that are not phone-verified. Stop early with a clear message.
+try:
+    socket.create_connection(("github.com", 443), timeout=5).close()
+except OSError:
+    raise SystemExit("No internet. Turn on Settings > Internet (needs a phone-verified Kaggle account), then run again.")
+if not shutil.which("nvidia-smi"):
+    print("WARNING: no GPU. Choose Settings > Accelerator > GPU T4 x1 (needs phone verification); on CPU this takes hours.")
+else:
+    !nvidia-smi --query-gpu=name,memory.total --format=csv
 if not os.path.exists("/kaggle/working/PhilosophyHub"):
     !git clone --depth 1 {REPO} /kaggle/working/PhilosophyHub
 """
