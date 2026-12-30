@@ -191,7 +191,7 @@ export default function Content() {
             >
               {contents.length
                 ? "Try another category or search term."
-                : "Philosophers can publish the first article. Meanwhile, try the AI tools or ask a question."}
+                : "Philosophers can publish the first article. Meanwhile, try the reading tools or ask a question."}
             </EmptyState>
           ) : (
             <>

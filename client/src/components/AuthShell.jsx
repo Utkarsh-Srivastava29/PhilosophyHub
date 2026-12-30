@@ -19,7 +19,7 @@ export default function AuthShell({ title, subtitle, children, quote, author }) 
         <ul className="relative space-y-2 text-sm text-paper/70">
           <li>• Read and write philosophy</li>
           <li>• Ask questions, get philosophers’ answers</li>
-          <li>• Analyse arguments with AI, in English or Hindi</li>
+          <li>• Map arguments and hear them read aloud, in English or Hindi</li>
         </ul>
       </div>
       <div className="flip-in mx-auto w-full max-w-md">

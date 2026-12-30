@@ -3,7 +3,7 @@ import { Logo } from "./Navbar";
 
 const COLS = [
   { title: "Community", links: [["/content", "Read articles"], ["/doubts", "Ask a question"], ["/seminars", "Seminars"]] },
-  { title: "AI tools", links: [["/analyze", "School of thought"], ["/argument-map", "Argument map"]] },
+  { title: "Reading tools", links: [["/analyze", "School of thought"], ["/argument-map", "Argument map"]] },
   { title: "Account", links: [["/login", "Log in"], ["/signup", "Create an account"]] },
 ];
 

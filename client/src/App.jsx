@@ -32,7 +32,6 @@ function App() {
     <AuthProvider>
       <CommandPaletteProvider>
       <ScrollToTop />
-      <ScrollProgressBar />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] btn-primary">
         Skip to content
       </a>

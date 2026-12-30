@@ -224,7 +224,7 @@ export default function ArgumentMap() {
 
   return (
     <>
-      <PageHeader eyebrow="AI argument analysis" title="Map an argument" solid="cube">
+      <PageHeader eyebrow="Reading tools" title="Map an argument" solid="cube">
         Write or speak an argument. It is split into its main thesis, the claims that support it, the objections against
         it and the replies to them, and you can listen to it read aloud.
       </PageHeader>

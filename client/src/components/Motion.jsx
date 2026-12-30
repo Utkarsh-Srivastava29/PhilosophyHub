@@ -44,26 +44,8 @@ export function Reveal({ children, delay = 0, className = "", as: Tag = "div", v
 }
 
 /** Counts up to `value` when it comes into view. */
-export function CountUp({ value, duration = 1200 }) {
-  const [ref, seen] = useInView(0.4);
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    if (!seen || value == null) return undefined;
-    if (reduced()) {
-      setShown(value);
-      return undefined;
-    }
-    let raf;
-    const start = performance.now();
-    const tick = (now) => {
-      const p = Math.min(1, (now - start) / duration);
-      setShown(Math.round(value * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [seen, value, duration]);
-  return <span ref={ref}>{value == null ? "—" : shown}</span>;
+export function CountUp({ value }) {
+  return <span>{value == null ? "—" : value}</span>;
 }
 
 /** Cycles through words with a soft slide. */
@@ -93,27 +75,7 @@ export function RotatingWord({ words, interval = 2600, className = "" }) {
 
 /** A soft glow that follows the pointer inside its parent. */
 export function Spotlight() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current?.parentElement;
-    if (!el || reduced()) return undefined;
-    const move = (e) => {
-      const r = el.getBoundingClientRect();
-      ref.current.style.setProperty("--x", `${e.clientX - r.left}px`);
-      ref.current.style.setProperty("--y", `${e.clientY - r.top}px`);
-      ref.current.style.opacity = "1";
-    };
-    const leave = () => {
-      if (ref.current) ref.current.style.opacity = "0";
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
-    };
-  }, []);
-  return <div ref={ref} aria-hidden className="spotlight pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500" />;
+  return null;
 }
 
 /** An endless, slow horizontal strip. Pauses on hover. */
@@ -207,8 +169,8 @@ export function SplitReveal({ text, className = "", delay = 0, step = 70, as: Ta
         <Fragment key={i}>
           <span aria-hidden className="inline-block overflow-hidden pb-[0.08em] align-bottom">
             <span
-              className={`inline-block transition-all duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] ${
-                seen ? "translate-y-0 opacity-100 blur-0" : "translate-y-[0.6em] opacity-0 blur-[6px]"
+              className={`inline-block transition-all duration-700 ease-out ${
+                seen ? "translate-y-0 opacity-100" : "translate-y-[0.25em] opacity-0"
               }`}
               style={{ transitionDelay: `${delay + i * step}ms` }}
             >
@@ -240,39 +202,15 @@ export function ScrollHighlight({ text, className = "" }) {
 }
 
 /** Pulls its child gently toward the pointer, like a magnet. */
-export function Magnetic({ children, strength = 0.3, className = "" }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced() || window.matchMedia("(pointer: coarse)").matches) return undefined;
-    const move = (e) => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left - r.width / 2) * strength;
-      const y = (e.clientY - r.top - r.height / 2) * strength;
-      el.style.transform = `translate(${x}px, ${y}px)`;
-    };
-    const leave = () => {
-      el.style.transform = "";
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
-    };
-  }, [strength]);
-  return (
-    <span ref={ref} className={`inline-block transition-transform duration-300 ease-out ${className}`}>
-      {children}
-    </span>
-  );
+export function Magnetic({ children, className = "" }) {
+  return <span className={`inline-block ${className}`}>{children}</span>;
 }
 
 /**
  * A solid 3D slab: tilts toward the pointer, lights its border where the pointer is, and shows its
  * thickness on the side facing away from the viewer (the extrusion follows the tilt).
  */
-export function TiltCard({ children, className = "", max = 6, glow = true, slab = true, dark = false }) {
+export function TiltCard({ children, className = "", max = 3, glow = true, slab = true, dark = false }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -285,7 +223,7 @@ export function TiltCard({ children, className = "", max = 6, glow = true, slab 
       el.style.setProperty("--gy", `${py * 100}%`);
       el.style.setProperty("--ex", (0.5 - px) * 1.6);
       el.style.setProperty("--ey", (0.5 - py) * 1.6 + 0.35);
-      el.style.transform = `perspective(900px) rotateX(${(0.5 - py) * max}deg) rotateY(${(px - 0.5) * max}deg) translateZ(14px)`;
+      el.style.transform = `perspective(900px) rotateX(${(0.5 - py) * max}deg) rotateY(${(px - 0.5) * max}deg) `;
     };
     const leave = () => {
       el.style.transform = "";

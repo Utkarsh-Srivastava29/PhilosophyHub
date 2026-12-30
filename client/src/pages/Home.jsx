@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import Solid3D from "../components/Solid3D";
-import Constellation3D from "../components/Constellation3D";
 import { Link } from "react-router-dom";
 import {
-  FiArrowRight, FiBookOpen, FiHelpCircle, FiUsers, FiCpu, FiGitBranch, FiVolume2, FiCommand, FiHeart, FiMessageCircle, FiCalendar, FiMapPin,
+  FiArrowRight, FiBookOpen, FiHelpCircle, FiUsers, FiGitBranch, FiVolume2, FiCommand, FiHeart, FiMessageCircle, FiCalendar, FiMapPin,
 } from "react-icons/fi";
 import { api } from "../lib/api";
 import { categoryTone } from "../lib/tone";
 import { usePalette } from "../components/CommandPalette";
 import {
-  CountUp, Magnetic, Marquee, Reveal, RotatingWord, ScrollHighlight, SplitReveal, Spotlight, TiltCard, useScrollProgress, useStepper,
+  CountUp, Magnetic, Marquee, Reveal, ScrollHighlight, SplitReveal, Spotlight, TiltCard, useScrollProgress, useStepper,
 } from "../components/Motion";
 
 const QUOTES = [
@@ -249,10 +248,8 @@ function LiveClassifier() {
     <div className="grid h-full gap-6 p-7 sm:p-8 md:grid-cols-2">
       <div className="flex flex-col">
         <div className="flex items-center justify-between">
-          <p className="eyebrow">Try it live</p>
-          <span className="flex items-center gap-1.5 text-xs text-muted">
-            <span className={`h-2 w-2 rounded-full ${busy ? "animate-pulse bg-accent" : "bg-sage"}`} /> {busy ? "reading" : "ready"}
-          </span>
+          <p className="eyebrow">Try it</p>
+          {busy && <span className="text-xs italic text-muted">reading…</span>}
         </div>
         <h3 className="mt-3 text-2xl font-semibold">Which school does it sound like?</h3>
         <label htmlFor="live-text" className="sr-only">Passage to analyse</label>
@@ -313,11 +310,11 @@ function Bento() {
     <section className="bg-paper-2/60 py-24">
       <div className="container-page">
         <Reveal className="max-w-2xl">
-          <p className="eyebrow">AI argument analysis</p>
+          <p className="eyebrow">Reading tools</p>
           <h2 className="mt-3 text-4xl font-semibold sm:text-5xl">
-            See the <span className="text-shine italic">structure</span> behind the words
+            See the <span className="italic text-accent">structure</span> behind the words
           </h2>
-          <p className="lead mt-4">Edit the passage below and watch the reading change as you type.</p>
+          <p className="lead mt-4">Change the passage below and the reading changes with it.</p>
         </Reveal>
         <div className="mt-12 grid gap-5 lg:grid-cols-3">
           <Reveal className="lg:col-span-3">
@@ -502,37 +499,31 @@ export default function Home() {
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="aurora absolute -right-[10%] -top-[30%] h-[46rem] w-[46rem] rounded-full opacity-80" />
           <div className="aurora absolute -left-[15%] top-[30%] h-[30rem] w-[30rem] rounded-full opacity-60 [animation-delay:-11s]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(31,26,23,0.08)_1px,transparent_0)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]" />
           <div className="grain absolute inset-0" />
-          <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_60%_50%,#000_35%,transparent_75%)]">
-            <Constellation3D />
-          </div>
         </div>
         <Spotlight />
         <div className="container-page relative grid min-h-[calc(100vh-4rem)] items-center gap-14 py-16 lg:grid-cols-[1.15fr_1fr]">
           <div>
-            <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-line bg-white/70 px-3 py-1 text-xs font-medium text-ink-soft backdrop-blur">
-              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60" /><span className="relative h-2 w-2 rounded-full bg-sage" /></span>
-              A community for careful thinking
-            </p>
-            <h1 className="mt-6 font-serif text-5xl font-semibold leading-[1.04] text-ink sm:text-6xl lg:text-[5.25rem]">
+            <p className="eyebrow animate-rise">A reading room for philosophy</p>
+            <h1 className="mt-4 font-serif text-5xl font-semibold leading-[1.04] text-ink sm:text-6xl lg:text-[5.25rem]">
               <SplitReveal text="Read, question" />
               <br />
-              <SplitReveal text="and" delay={180} />{" "}
-              <RotatingWord className="text-3d whitespace-nowrap italic text-accent" words={["argue well.", "think clearly.", "doubt wisely.", "listen closely."]} />
+              <SplitReveal text="and" delay={180} />
+              <br />
+              <SplitReveal text="think clearly." delay={300} className="whitespace-nowrap italic text-accent" />
             </h1>
             <p className="lead animate-rise mt-6 max-w-xl [animation-delay:350ms]">
-              Essays, open questions and live seminars, with AI tools that reveal which tradition a passage belongs to and how an argument is built.
+              Essays, open questions and small seminars, written and run by people who love the subject. Bring a passage and we’ll help you see which tradition it belongs to and how its argument is built.
             </p>
             <div className="animate-rise mt-9 flex flex-wrap gap-3 [animation-delay:500ms]">
               <Magnetic>
-                <Link to="/content" className="btn-primary group !px-7 !py-3.5 shadow-[0_10px_30px_-10px_rgba(31,26,23,0.6)]">
+                <Link to="/content" className="btn-primary group !px-7 !py-3.5">
                   Start reading <FiArrowRight className="transition group-hover:translate-x-1" />
                 </Link>
               </Magnetic>
               <Magnetic>
-                <Link to="/analyze" className="btn-ghost !px-7 !py-3.5 backdrop-blur">
-                  <FiCpu /> Analyse a passage
+                <Link to="/analyze" className="btn-ghost !px-7 !py-3.5">
+                  Analyse a passage
                 </Link>
               </Magnetic>
             </div>
@@ -546,7 +537,7 @@ export default function Home() {
             </div>
           </div>
           <div className="animate-rise [animation-delay:250ms]">
-            <TiltCard max={8} className="rounded-2xl">
+            <TiltCard max={3} className="rounded-2xl">
               <DemoMap />
             </TiltCard>
           </div>

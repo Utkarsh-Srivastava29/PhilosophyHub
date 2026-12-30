@@ -170,7 +170,7 @@ export default function ContentDetail() {
 
         {school && (
           <div className="card flip-in mt-6 p-6" aria-live="polite">
-            <p className="eyebrow !text-muted">AI reading</p>
+            <p className="eyebrow !text-muted">Close in spirit to</p>
             <p className="mt-2 text-lg">
               This article reads most like <b className="font-serif text-2xl text-accent-dark">{school.label}</b>{" "}
               <span className="text-sm text-muted">({(school.confidence * 100).toFixed(0)}% confidence)</span>

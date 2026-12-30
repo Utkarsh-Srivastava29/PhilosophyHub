@@ -50,7 +50,7 @@ export default function Analyze() {
 
   return (
     <>
-      <PageHeader eyebrow="AI argument analysis" title="Which school of thought is this?" solid="icosahedron">
+      <PageHeader eyebrow="Reading tools" title="Which school of thought is this?" solid="icosahedron">
         Paste a philosophical passage. Trained on thousands of passages from the classics, PhilosophyHub tells you which
         of six great traditions it reads like, and which words gave it away.
       </PageHeader>
