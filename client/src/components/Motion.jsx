@@ -79,8 +79,8 @@ export function RotatingWord({ words, interval = 2600, className = "" }) {
         <span
           key={w}
           aria-hidden={k !== i}
-          className={`col-start-1 row-start-1 transition-all duration-700 ease-out ${
-            k === i ? "translate-y-0 opacity-100 blur-0" : "translate-y-3 opacity-0 blur-[2px]"
+          className={`col-start-1 row-start-1 transition-all duration-500 ease-out ${
+            k === i ? "translate-y-0 opacity-100 blur-0" : "-translate-y-4 opacity-0 blur-sm"
           }`}
         >
           {w}
@@ -136,4 +136,162 @@ export function useStepper(count, { step = 900, hold = 3200 } = {}) {
     return () => clearTimeout(t);
   }, [n, count, step, hold]);
   return n;
+}
+
+/** 0 → 1 as the element scrolls through the viewport (0 when its top reaches the bottom, 1 when its bottom leaves the top). */
+export function useScrollProgress(ref, { start = "top", pinned = false } = {}) {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const total = pinned ? r.height - vh : r.height + (start === "top" ? vh : 0);
+      const done = pinned ? -r.top : vh - r.top;
+      setP(Math.min(1, Math.max(0, total > 0 ? done / total : 0)));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [ref, start, pinned]);
+  return p;
+}
+
+/** A thin bar at the top of the window that fills as the page is read. */
+export function ScrollProgressBar() {
+  const ref = useRef(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (ref.current) ref.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+  return (
+    <div aria-hidden className="fixed inset-x-0 top-0 z-[70] h-[3px]">
+      <div ref={ref} className="h-full origin-left bg-gradient-to-r from-accent via-[#d9824f] to-indigo" style={{ transform: "scaleX(0)" }} />
+    </div>
+  );
+}
+
+/** Splits text into words that rise out of a soft blur one after another. */
+export function SplitReveal({ text, className = "", delay = 0, step = 70, as: Tag = "span" }) {
+  const [ref, seen] = useInView(0.2);
+  const words = text.split(" ");
+  return (
+    <Tag ref={ref} className={className} aria-label={text}>
+      {words.map((w, i) => (
+        <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+          <span
+            className={`inline-block transition-all duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] ${
+              seen ? "translate-y-0 opacity-100 blur-0" : "translate-y-[0.6em] opacity-0 blur-[6px]"
+            }`}
+            style={{ transitionDelay: `${delay + i * step}ms` }}
+          >
+            {w}
+            {i < words.length - 1 ? "\u00a0" : ""}
+          </span>
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+/** Words light up one by one as the paragraph scrolls past. */
+export function ScrollHighlight({ text, className = "" }) {
+  const ref = useRef(null);
+  const p = useScrollProgress(ref);
+  const words = text.split(" ");
+  const lit = reduced() ? words.length : Math.round(Math.min(1, Math.max(0, (p - 0.15) / 0.5)) * words.length);
+  return (
+    <p ref={ref} className={className} aria-label={text}>
+      {words.map((w, i) => (
+        <span key={i} aria-hidden className={`transition-colors duration-300 ${i < lit ? "text-ink" : "text-ink/15"}`}>
+          {w}{" "}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** Pulls its child gently toward the pointer, like a magnet. */
+export function Magnetic({ children, strength = 0.3, className = "" }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced() || window.matchMedia("(pointer: coarse)").matches) return undefined;
+    const move = (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width / 2) * strength;
+      const y = (e.clientY - r.top - r.height / 2) * strength;
+      el.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    const leave = () => {
+      el.style.transform = "";
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, [strength]);
+  return (
+    <span ref={ref} className={`inline-block transition-transform duration-300 ease-out ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+/** Tilts in 3D toward the pointer and lights its border where the pointer is. */
+export function TiltCard({ children, className = "", max = 6, glow = true }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced() || window.matchMedia("(pointer: coarse)").matches) return undefined;
+    const move = (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--gx", `${px * 100}%`);
+      el.style.setProperty("--gy", `${py * 100}%`);
+      el.style.transform = `perspective(900px) rotateX(${(0.5 - py) * max}deg) rotateY(${(px - 0.5) * max}deg)`;
+    };
+    const leave = () => {
+      el.style.transform = "";
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, [max]);
+  return (
+    <div ref={ref} className={`${glow ? "glow-card" : ""} transition-transform duration-300 ease-out will-change-transform ${className}`}>
+      {children}
+    </div>
+  );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { FiMenu, FiX, FiLogOut } from "react-icons/fi";
+import { FiMenu, FiX, FiLogOut, FiSearch } from "react-icons/fi";
+import { usePalette } from "./CommandPalette";
 import { useAuth } from "../contexts/AuthContext";
 
 const LINKS = [
@@ -34,6 +35,8 @@ const Navbar = () => {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const palette = usePalette();
+  const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   useEffect(() => {
     setOpen(false);
@@ -57,12 +60,15 @@ const Navbar = () => {
     }`;
 
   return (
-    <header
-      className={`sticky top-0 z-50 border-b transition ${
-        scrolled ? "border-line bg-paper/85 backdrop-blur-md" : "border-transparent bg-paper"
-      }`}
-    >
-      <nav className="container-page flex h-16 items-center justify-between gap-4" aria-label="Main">
+    <header className="sticky top-0 z-50 h-16">
+      <nav
+        aria-label="Main"
+        className={`absolute inset-x-0 mx-auto flex items-center justify-between gap-4 transition-all duration-500 ease-[cubic-bezier(.2,.7,.2,1)] ${
+          scrolled
+            ? "top-3 mx-3 h-14 max-w-5xl rounded-full lg:mx-auto border border-line/80 bg-white/75 px-3 pl-4 shadow-[0_10px_40px_-15px_rgba(31,26,23,0.3)] backdrop-blur-xl"
+            : "top-0 h-16 max-w-6xl border border-transparent bg-transparent px-5 sm:px-8"
+        }`}
+      >
         <Logo />
 
         <div className="hidden items-center gap-1 lg:flex">
@@ -74,6 +80,15 @@ const Navbar = () => {
         </div>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <button
+            onClick={palette.open}
+            className="group flex items-center gap-2 rounded-full border border-line bg-white/80 py-1.5 pl-3 pr-1.5 text-xs text-muted transition hover:border-ink/30 hover:text-ink"
+            aria-label="Search"
+          >
+            <FiSearch />
+            <span className="hidden xl:inline">Search</span>
+            <kbd className="rounded-md border border-line bg-paper px-1.5 py-0.5 font-sans text-[10px]">{mac ? "⌘" : "Ctrl"} K</kbd>
+          </button>
           {isLoggedIn ? (
             <>
               <NavLink to={profileRoute} className="btn-ghost btn-sm !py-1.5 !pl-1.5">
@@ -98,18 +113,23 @@ const Navbar = () => {
           )}
         </div>
 
+        <div className="flex items-center gap-2 lg:hidden">
+        <button onClick={palette.open} className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white" aria-label="Search">
+          <FiSearch />
+        </button>
         <button
-          className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white lg:hidden"
+          className="grid h-10 w-10 place-items-center rounded-full border border-line bg-white"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={open ? "Close menu" : "Open menu"}
         >
           {open ? <FiX /> : <FiMenu />}
         </button>
+        </div>
       </nav>
 
       {open && (
-        <div className="border-t border-line bg-paper lg:hidden">
+        <div className={`animate-pop absolute inset-x-3 ${scrolled ? "top-[4.5rem]" : "top-16"} rounded-3xl border border-line bg-white/95 shadow-xl backdrop-blur-xl lg:hidden`}>
           <div className="container-page flex flex-col gap-1 py-4">
             {LINKS.map((l) => (
               <NavLink key={l.to} to={l.to} className={linkClass}>

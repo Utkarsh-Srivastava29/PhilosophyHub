@@ -24,7 +24,7 @@ export function parsePaging({ page = 1, limit = 10, sortBy = "createdAt", sortOr
 /**
  * One page of content cards. Runs in the database: sorts on an index, skips the
  * full text and comment bodies, computes like/comment counts with $size, and
- * fetches only the author's name and email. The total is counted in parallel.
+ * fetches only the author's name and role (never the email). The total is counted in parallel.
  */
 export async function listContent(filter, paging) {
   const { page, limit, sort } = paging;
@@ -46,7 +46,7 @@ export async function listContent(filter, paging) {
       {
         $lookup: {
           from: "users", localField: "author", foreignField: "_id", as: "author",
-          pipeline: [{ $project: { name: 1, email: 1 } }],
+          pipeline: [{ $project: { name: 1, userType: 1 } }],
         },
       },
       { $set: { author: { $first: "$author" } } },

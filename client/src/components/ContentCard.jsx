@@ -27,7 +27,7 @@ const ContentCard = ({ content, onLike, onContentClick, currentUser }) => {
       onClick={open}
       onKeyDown={(e) => e.key === "Enter" && open()}
       tabIndex={0}
-      className="card card-hover group flex cursor-pointer flex-col p-6"
+      className="card card-hover glow-card group flex cursor-pointer flex-col p-6"
     >
       <div className="flex items-center justify-between gap-3">
         <span className={`badge ${categoryTone(content.category)}`}>{content.category}</span>

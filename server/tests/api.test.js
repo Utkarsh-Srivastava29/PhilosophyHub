@@ -131,6 +131,7 @@ test("public seminar and article responses do not expose other users' email addr
   const one = await get(`/api/seminars/${seminars.body.seminars[0]._id}`);
   assert.ok(!JSON.stringify(one.body).includes("@"), "seminar detail leaks an email");
   const feed = await get("/api/content?limit=1");
+  assert.ok(!JSON.stringify(feed.body).includes("@"), "article feed leaks an email");
   const article = await get(`/api/content/${feed.body.contents[0]._id}`);
   assert.ok(!JSON.stringify(article.body).includes("@"), "article leaks an email");
 });

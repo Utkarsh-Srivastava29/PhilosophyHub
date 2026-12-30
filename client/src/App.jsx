@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import Navbar from "./components/Navbar";
+import { CommandPaletteProvider } from "./components/CommandPalette";
+import { ScrollProgressBar } from "./components/Motion";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import Content from "./pages/Content";
@@ -28,7 +30,9 @@ function App() {
   const { pathname } = useLocation();
   return (
     <AuthProvider>
+      <CommandPaletteProvider>
       <ScrollToTop />
+      <ScrollProgressBar />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] btn-primary">
         Skip to content
       </a>
@@ -52,6 +56,7 @@ function App() {
         </main>
         <Footer />
       </div>
+      </CommandPaletteProvider>
     </AuthProvider>
   );
 }
