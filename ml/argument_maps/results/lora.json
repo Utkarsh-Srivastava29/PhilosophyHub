@@ -1,0 +1,54 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "lora_rank": 16,
+  "device": "cpu",
+  "train_examples": 380,
+  "dev_examples": 18,
+  "test_examples": 12,
+  "steps": 760,
+  "train_seconds": 2740.9,
+  "smoke_test": false,
+  "dev_by_epoch": [
+    {
+      "epoch": 1,
+      "valid_json_rate": 1.0,
+      "node_type_f1": 0.9349,
+      "node_match_f1": 0.9102,
+      "edge_f1": 0.8643,
+      "thesis_f1": 0.9378
+    },
+    {
+      "epoch": 2,
+      "valid_json_rate": 1.0,
+      "node_type_f1": 0.9656,
+      "node_match_f1": 0.8761,
+      "edge_f1": 0.8446,
+      "thesis_f1": 0.9286
+    }
+  ],
+  "test": {
+    "valid_json_rate": 1.0,
+    "node_type_f1": 0.9217,
+    "node_match_f1": 0.6228,
+    "edge_f1": 0.4641,
+    "thesis_f1": 0.8186
+  },
+  "test_before_training": null,
+  "rules": {
+    "dev": {
+      "valid_json_rate": 1.0,
+      "node_type_f1": 0.7507,
+      "node_match_f1": 0.6203,
+      "edge_f1": 0.5305,
+      "thesis_f1": 0.5534
+    },
+    "test": {
+      "valid_json_rate": 1.0,
+      "node_type_f1": 0.9187,
+      "node_match_f1": 0.7626,
+      "edge_f1": 0.4733,
+      "thesis_f1": 0.4485
+    }
+  },
+  "beats_rules_on_test": false
+}

@@ -92,5 +92,18 @@ schedule. MLflow logs the parameters, the loss and the dev scores after each epo
 | `edge_f1` | matched nodes linked the same way (supports or attacks the same target) |
 | `thesis_f1` | word overlap with the reference thesis |
 
-Rule-based baseline on the test set: node match F1 0.763, edge F1 0.473, thesis F1 0.449. The result file
-`results/lora.json` records both and says whether the model beats the rules (`beats_rules_on_test`).
+**First full run** (CPU, 2 epochs, 380 passages, 46 minutes; `results/lora.json`):
+
+| On the 12 hand-written test maps | LoRA model | Rule-based mapper |
+|---|---|---|
+| valid JSON | 1.00 | 1.00 |
+| node-type F1 | 0.92 | 0.92 |
+| node-match F1 | 0.62 | **0.76** |
+| edge F1 | 0.46 | 0.47 |
+| thesis F1 | **0.82** | 0.45 |
+
+On the held-out dev arguments the model is far ahead (node-match F1 0.88–0.91 against 0.62 for the
+rules), and on real passages it finds the thesis much better, but it does not yet beat the rules on the
+hand-written maps: it paraphrases claims more than the references do, and the template-built training
+passages are cleaner than real prose. Next: add real annotated passages to the training set and train
+longer on a GPU (`../kaggle/`). Until the model wins, the live site keeps the rule-based mapper.
